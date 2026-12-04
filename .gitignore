@@ -1,0 +1,4 @@
+# 本機狀態（個人勾選紀錄與錯誤記錄）
+owned.json
+error.log
+node_modules/

@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokémon GO 17 屬性最佳 PVE 團體戰陣容圖鑑</title>
+  <!-- 載入 Tailwind CSS -->
+  <script>try { if (localStorage.getItem('pogo-theme') === 'light') document.documentElement.classList.add('light'); } catch (_) {}</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Google Fonts: Noto Sans TC & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+          colors: {
+            cyber: {
+              bg: '#080c14',
+              card: '#0f1623',
+              surface: '#162033',
+              border: '#23314d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* 自訂捲軸與背景紋理 */
+    body {
+      background-color: #080c14;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 25%, rgba(168, 85, 247, 0.08) 0%, transparent 40%),
+        linear-gradient(to bottom, #080c14, #0b111e);
+      color: #f1f5f9;
+      overflow-x: hidden;
+    }
+
+    /* 隱藏水平捲動條但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 暗影寶可夢紫色微光特效 */
+    .shadow-aura {
+      box-shadow: 0 0 18px rgba(168, 85, 247, 0.25);
+    }
+
+    /* 超級進化/原始回歸金色科技光暈 */
+    .mega-aura {
+      box-shadow: 0 0 24px rgba(250, 204, 21, 0.18);
+    }
+
+    /* 卡片懸浮微動畫 */
+    .poke-card {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .poke-card:hover {
+      transform: translateY(-4px);
+    }
+    /* 淺色模式：整頁反相並轉回色相，圖片再反相一次維持原色 */
+    html.light { filter: invert(1) hue-rotate(180deg); background: #fff; }
+    html.light img { filter: invert(1) hue-rotate(180deg) !important; }
+    html.light .poke-card.missing img { filter: invert(1) hue-rotate(180deg) grayscale(.85) brightness(1.3) !important; }
+    html.light .emo, html.light input[type=checkbox] { filter: invert(1) hue-rotate(180deg); }
+    .emo { display: inline-block; }
+    html.light body { background-color: #080c14; }
+    /* 屬性表：高對比色（實心底＋足夠字重，深淺色都清楚） */
+    .cell-up   { background: #15803d; color: #ffffff; font-weight: 700; }
+    .cell-down { background: #b45309; color: #ffffff; font-weight: 600; }
+    .cell-zero { background: #be123c; color: #ffffff; font-weight: 600; }
+    .mult-up   { color: #4ade80; }
+    .mult-down { color: #fbbf24; }
+    .mult-even { color: #94a3b8; }
+    td.def-cell:not(.cell-up):not(.cell-down):not(.cell-zero) { color: #64748b; }
+    html.light .type-chip { filter: invert(1) hue-rotate(180deg); }
+    /* 屬性表：選取欄的外框 */
+    .col-sel { box-shadow: inset 3px 0 0 #38bdf8, inset -3px 0 0 #38bdf8; }
+    .col-bottom { box-shadow: inset 3px 0 0 #38bdf8, inset -3px 0 0 #38bdf8, inset 0 -3px 0 #38bdf8; }
+    .col-top { box-shadow: inset 0 3px 0 #38bdf8; }
+    .def-btn { cursor: pointer; }
+    /* 視窗夠高才固定頂部，避免擋住內容 */
+    @media (min-height: 780px) { #topHeader { position: sticky; } }
+    /* 已擁有勾選 */
+    .own-toggle {
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+      border: 1px solid #334155; background: rgba(15,23,42,.9); color: #94a3b8;
+      border-radius: 8px; padding: 2px 8px 2px 4px; font-size: 11px; font-weight: 700;
+      transition: all .15s ease; user-select: none;
+    }
+    .own-toggle:hover { border-color: #34d399; color: #e2e8f0; }
+    .own-toggle input { width: 15px; height: 15px; accent-color: #10b981; cursor: pointer; }
+    .own-toggle.is-owned { border-color: #10b981; background: rgba(16,185,129,.18); color: #6ee7b7; }
+    .poke-card.owned { border-color: rgba(16,185,129,.7) !important; }
+    .poke-card.owned img { filter: none; }
+    .poke-card.missing img { filter: grayscale(.85) brightness(.7); opacity: .75; }
+    #saveStatus.err { color: #f87171; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500 selection:text-white">
+
+  <!-- 頂部導覽列 -->
+  <header id="topHeader" class="top-0 z-40 border-b border-slate-800/80 bg-[#080c14]/90 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <!-- 品牌標題區 -->
+        <div class="flex items-center gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 shadow-lg shadow-sky-500/20">
+            <!-- 精靈球 SVG 圖示 -->
+            <svg class="h-6 w-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9" />
+              <path d="M3 12h6m6 0h6" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg font-black tracking-tight text-white sm:text-xl">
+                Pokémon GO PVE 頂級陣容圖鑑
+              </h1>
+              <span class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-xs font-bold text-sky-400">
+                17 屬性全收錄
+              </span>
+            </div>
+            <p class="text-xs text-slate-400 sm:text-sm">
+              1 隻全隊屬性加成核心（超級／原始）＋ 5 隻頂級輸出主力配置
+            </p>
+          </div>
+        </div>
+
+        <!-- 即時搜尋框 -->
+        <div class="relative w-full lg:w-96">
+          <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+            </svg>
+          </div>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="搜尋寶可夢、進化前、招式或弱點"
+            class="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 py-2.5 pl-10 pr-9 text-sm text-white placeholder-slate-400 transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            title="清除搜尋"
+            class="absolute inset-y-0 right-0 hidden items-center pr-3 text-slate-400 hover:text-white"
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 擁有進度與狀態 -->
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+        <span class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-bold text-emerald-300">
+          ✅ 已擁有 <span id="ownedCount">0</span> / <span id="ownedTotal">0</span>
+        </span>
+        <div class="inline-flex overflow-hidden rounded-lg border border-slate-700" id="ownFilterBar">
+          <button type="button" data-own="all" class="own-filter-btn px-2.5 py-1">全部</button>
+          <button type="button" data-own="owned" class="own-filter-btn px-2.5 py-1">已擁有</button>
+          <button type="button" data-own="missing" class="own-filter-btn px-2.5 py-1">未擁有</button>
+        </div>
+        <span id="saveStatus" class="text-slate-500"></span>
+        <button id="themeBtn" type="button" class="ml-auto rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="切換黑白版本">🌙 深色</button>
+        <button id="typeChartBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="開啟屬性克制表">⚔️ 屬性克制表</button>
+        <button id="exportBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-slate-300 hover:text-white">匯出 JSON</button>
+        <button id="importBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-slate-300 hover:text-white">匯入 JSON</button>
+        <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+
+      <!-- 屬性快速篩選按鈕列 -->
+      <div class="mt-3 flex flex-wrap items-center gap-2" id="filterBar">
+        <!-- 由 JS 動態渲染按鈕 -->
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+
+    <!-- 新手與資源配置重點提示卡 -->
+    <section class="mb-6 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-slate-900/90 to-sky-500/10 p-4 sm:p-5">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 rounded-lg bg-amber-500/20 px-2.5 py-1 text-xs font-extrabold text-amber-300">
+              ⭐ 高泛用投資優先級推薦
+            </span>
+            <span class="text-xs text-slate-400">星塵與神奇糖果有限時優先練這 6 系</span>
+          </div>
+          <p class="text-sm leading-relaxed text-slate-200">
+            建議優先集中培養 <strong class="text-amber-300">地面、格鬥、龍、鋼、幽靈／惡、火</strong> 陣容，即可覆蓋超過 80% 以上的五星傳說團體戰頭目！
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-slate-300">
+            <strong class="text-amber-400">*</strong> 標記為限定招式（需活動或厲害招式學習器）
+          </span>
+          <button
+            id="quickTop6Btn"
+            type="button"
+            class="rounded-lg bg-amber-500 px-3 py-1.5 font-bold text-slate-950 shadow-md shadow-amber-500/20 transition hover:bg-amber-400"
+          >
+            只看高泛用 Top 6
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 篩選狀態統計列 -->
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+      <div id="resultSummary">顯示全部 17 種屬性最佳陣容</div>
+      <div>點擊任一寶可夢卡片可檢視詳細配招與投資建議</div>
+    </div>
+
+    <!-- 陣容列表容器 -->
+    <div id="rosterContainer" class="space-y-8">
+      <!-- 由 JS 動態生成各屬性陣容卡片 -->
+    </div>
+
+    <!-- 無搜尋結果提示 -->
+    <div id="emptyState" class="hidden rounded-2xl border border-slate-800 bg-slate-900/60 py-16 text-center">
+      <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-slate-800 text-2xl">
+        🔍
+      </div>
+      <h3 class="text-lg font-bold text-white">找不到符合條件的陣容或寶可夢</h3>
+      <p class="mt-1 text-sm text-slate-400">請嘗試更換關鍵字（例如：固拉多、流星群、龍），或重置篩選條件。</p>
+      <button
+        id="resetAllBtn"
+        type="button"
+        class="mt-4 rounded-xl bg-sky-600 px-4 py-2 text-sm font-bold text-white transition hover:bg-sky-500"
+      >
+        顯示全部 17 屬性
+      </button>
+    </div>
+  </main>
+
+  <!-- 頁尾說明 -->
+  <footer class="mt-12 border-t border-slate-800/80 bg-[#060910] py-8 text-center text-xs text-slate-500">
+    <div class="mx-auto max-w-4xl px-4 space-y-2">
+      <p class="font-semibold text-slate-400">《Pokémon GO》PVE 團體戰全屬性最佳陣容圖鑑</p>
+      <p>註：一般系在 PVE 無法剋制任何屬性故不列入；隊伍第 1 隻配置超級進化或原始回歸可為場上同屬性隊友提供額外傷害加成。</p>
+      <p>寶可夢官方插畫來源：PokeAPI Official Artwork</p>
+    </div>
+  </footer>
+
+  <!-- 詳細檢視彈窗 (Modal) -->
+  <div
+    id="detailModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div
+      id="modalCard"
+      class="relative w-full max-w-lg overflow-hidden rounded-2xl border border-slate-700 bg-[#0f1623] shadow-2xl transition-all"
+    >
+      <!-- 彈窗頂部漸層光條 -->
+      <div id="modalHeaderBanner" class="relative flex items-center justify-between p-5 pb-3">
+        <div class="flex items-center gap-2" id="modalBadges"></div>
+        <button
+          id="closeModalBtn"
+          type="button"
+          class="rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 text-slate-300 transition hover:bg-slate-700 hover:text-white"
+          aria-label="關閉視窗"
+        >
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- 彈窗主體內容 -->
+      <div class="px-6 pb-6">
+        <div class="flex flex-col items-center text-center sm:flex-row sm:text-left sm:gap-5">
+          <div class="relative flex h-32 w-32 shrink-0 items-center justify-center rounded-2xl border border-slate-700/70 bg-slate-900/90 p-2">
+            <img
+              id="modalImg"
+              src=""
+              alt=""
+              class="h-28 w-28 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.65)]"
+            />
+          </div>
+          <div class="mt-3 sm:mt-0">
+            <div id="modalTypeTag" class="text-xs font-bold uppercase tracking-wider text-sky-400"></div>
+            <h2 id="modalName" class="mt-0.5 text-2xl font-black text-white"></h2>
+            <p id="modalRoleDesc" class="mt-1 text-xs font-medium text-slate-300"></p>
+          </div>
+        </div>
+
+        <!-- 招式配置區塊 -->
+        <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">一般招式（小招）</div>
+            <div id="modalFastMove" class="mt-1 text-base font-bold text-white"></div>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-3.5">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">特殊招式（大招）</div>
+            <div id="modalChargedMove" class="mt-1 text-base font-bold text-amber-300"></div>
+          </div>
+        </div>
+
+        <!-- 限定招式提示（若包含 * 則顯示） -->
+        <div id="modalEliteNotice" class="mt-3 hidden rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+          ⚠️ <strong>限定招式提醒：</strong>標示 <code class="font-bold text-amber-300">*</code> 的招式無法透過一般招式學習器洗出，需在特定活動期間進化／捕捉，或使用<strong>厲害一般／特殊招式學習器</strong>取得。
+        </div>
+
+        <!-- 進化前的樣子 -->
+        <div class="mt-4 rounded-xl border border-slate-800/90 bg-slate-900/60 p-4">
+          <div class="mb-2 flex items-center gap-1.5 text-xs font-bold text-emerald-400">
+            <span>🧬 進化前的樣子</span>
+          </div>
+          <div id="modalEvo" class="space-y-3"></div>
+        </div>
+
+        <!-- 實戰定位與投資建議 -->
+        <div class="mt-4 rounded-xl border border-slate-800/90 bg-slate-900/60 p-4">
+          <div class="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-sky-400">
+            <span>💡 實戰定位與投資解析</span>
+          </div>
+          <p id="modalTip" class="text-sm leading-relaxed text-slate-300"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 屬性克制表彈窗 -->
+  <div id="typeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-700 bg-[#0f1623] shadow-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 px-4 py-3">
+        <div>
+          <h2 class="text-base font-black text-white">⚔️ 屬性克制表（Pokémon GO）</h2>
+          <p class="text-[11px] text-slate-400">看到火箭隊台詞或團體戰頭目屬性時，點該屬性那一欄（對方屬性），會框起整欄並標出效果絕佳的出戰屬性。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+          <span class="cell-up rounded px-2 py-0.5">1.6× 效果絕佳</span>
+          <span class="rounded bg-slate-700 px-2 py-0.5 text-slate-100">1× 一般</span>
+          <span class="cell-down rounded px-2 py-0.5">0.625× 效果不佳</span>
+          <span class="cell-zero rounded px-2 py-0.5">0.39× 無效（雙重抵抗）</span>
+        </div>
+        <button id="closeTypeBtn" type="button" aria-label="關閉" class="rounded-xl border border-slate-700/80 bg-slate-800/80 p-2 text-slate-300 hover:bg-slate-700 hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div class="overflow-auto p-3">
+        <div id="typeChartResult" class="sticky top-0 z-20 mb-2 rounded-lg border border-slate-800 bg-[#0f1623] p-2"></div>
+        <div id="typeChartBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * PokeAPI 官方高清插畫 URL 生成器
+     * 優先載入對應型態 ID (spriteId)，若失敗則自動退回基礎圖鑑 ID (dexId)，若仍失敗則顯示精緻 SVG 徽章
+     */
+    const ARTWORK_BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork';
+
+    function getArtworkUrl(id) {
+      return `${ARTWORK_BASE}/${id}.png`;
+    }
+
+    /**
+     * 完整 17 屬性最佳 PVE 團體戰陣容資料庫
+     * 包含：代表色系、剋制屬性、高泛用標記、第 1 隻全隊加成核心、後續 5 隻頂級主力
+     */
+    const TYPE_ROSTERS = [
+      {
+        id: 'dragon',
+        name: '龍系',
+        icon: '🐉',
+        isTop6: true,
+        accent: '#6366f1',
+        badgeBg: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40',
+        borderClass: 'border-indigo-500/40',
+        gradientClass: 'from-indigo-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['龍'],
+        lead: {
+          name: '超級烈空坐',
+          dexId: 384,
+          spriteId: 10079,
+          role: '全隊龍系加成核心',
+          variant: 'mega',
+          fast: '龍尾',
+          charged: '廣域破壞*',
+          tip: '全遊戲綜合戰力最強的超級進化之一，不僅自身龍系秒傷天花板，更能為場上所有隊友提供高額傷害加成。'
+        },
+        members: [
+          {
+            name: '起源帝牙盧卡',
+            dexId: 483,
+            spriteId: 10245,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '龍息',
+            charged: '時光咆哮*',
+            tip: '鋼＋龍雙屬性使它面對龍系頭目時不會被反剋，搭配無副作用的「時光咆哮」，生存與輸出皆為頂尖。'
+          },
+          {
+            name: '起源帕路奇亞',
+            dexId: 484,
+            spriteId: 10246,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '龍尾',
+            charged: '亞空裂斬*',
+            tip: '水＋龍屬性同樣不被龍系單倍反剋，專屬招式「亞空裂斬」出招流暢且爆發力極高。'
+          },
+          {
+            name: '暗影烈空坐',
+            dexId: 384,
+            spriteId: 384,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '龍尾',
+            charged: '廣域破壞*',
+            tip: '擁有 20% 暗影攻擊加成，非超級型態中龍系秒傷天花板，但遇到龍系大招頭目時需注意閃躲。'
+          },
+          {
+            name: '暗影帝牙盧卡',
+            dexId: 483,
+            spriteId: 483,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '龍息',
+            charged: '流星群',
+            tip: '兼具暗影 20% 高爆發與鋼系抗龍優勢，無需消耗厲害招式學習器即可組成頂級龍系打手。'
+          },
+          {
+            name: '暗影快龍 / 暗影暴飛龍',
+            dexId: 149,
+            spriteId: 149,
+            role: '暗影高攻主力',
+            variant: 'shadow',
+            fast: '龍尾',
+            charged: '逆鱗',
+            tip: '培養與取得相對親民的暗影龍系主力，兩格氣「逆鱗」穩定性極佳，適合填滿六人隊伍。'
+          }
+        ]
+      },
+      {
+        id: 'steel',
+        name: '鋼系',
+        icon: '⚙️',
+        isTop6: true,
+        accent: '#94a3b8',
+        badgeBg: 'bg-slate-400/20 text-slate-200 border-slate-400/40',
+        borderClass: 'border-slate-400/40',
+        gradientClass: 'from-slate-500/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['妖精', '冰', '岩石'],
+        lead: {
+          name: '超級巨金怪 / 超級路卡利歐',
+          dexId: 376,
+          spriteId: 10076,
+          role: '全隊鋼系加成核心',
+          variant: 'mega',
+          fast: '子彈拳',
+          charged: '彗星拳*',
+          tip: '超級巨金怪擁有頂尖鋼系秒傷與抗性；若尚未開放或視頭目招式而定，亦可派超級路卡利歐（子彈拳＋波導彈）提供全隊鋼系加成。'
+        },
+        members: [
+          {
+            name: '蒼響（劍之王）',
+            dexId: 888,
+            spriteId: 10188,
+            role: '鋼系絕對霸主',
+            variant: 'legendary',
+            fast: '金屬爪',
+            charged: '巨獸斬*',
+            tip: '妖精＋鋼神級抗性組合，專屬招式「巨獸斬」威力驚人，是目前鋼系 PVE 綜合輸出頂點之一。'
+          },
+          {
+            name: '藏瑪然特（盾之王）',
+            dexId: 889,
+            spriteId: 10189,
+            role: '鋼系頂級傳說',
+            variant: 'legendary',
+            fast: '金屬爪',
+            charged: '巨獸彈*',
+            tip: '格鬥＋鋼屬性兼顧高防禦與「巨獸彈」高輸出，面對岩石與冰系頭目時特別耐打。'
+          },
+          {
+            name: '日蝕奈克洛茲瑪',
+            dexId: 800,
+            spriteId: 10155,
+            role: '合體傳說主力',
+            variant: 'legendary',
+            fast: '金屬爪',
+            charged: '流星閃衝*',
+            tip: '由奈克洛茲瑪與索爾迦雷歐合體而成，「流星閃衝」出招極快且傷害爆表，鋼系核心首選。'
+          },
+          {
+            name: '暗影巨金怪',
+            dexId: 376,
+            spriteId: 376,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '子彈拳',
+            charged: '彗星拳*',
+            tip: '老牌鋼系王者，搭配「彗星拳」與暗影 20% 加成依然穩居前段班，值得多隻成隊。'
+          },
+          {
+            name: '暗影帝牙盧卡',
+            dexId: 483,
+            spriteId: 483,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '金屬爪',
+            charged: '鐵頭',
+            tip: '無需限定招式即可上陣的強力鋼系打手，具備多達 10 種屬性抗性，站場十分穩定。'
+          }
+        ]
+      },
+      {
+        id: 'ground',
+        name: '地面系',
+        icon: '🌋',
+        isTop6: true,
+        accent: '#d97706',
+        badgeBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        borderClass: 'border-amber-500/40',
+        gradientClass: 'from-amber-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['電', '火', '岩石', '鋼', '毒'],
+        lead: {
+          name: '原始固拉多',
+          dexId: 383,
+          spriteId: 10078,
+          role: '全隊地面加成核心',
+          variant: 'mega',
+          fast: '泥巴射擊',
+          charged: '斷崖之劍*',
+          tip: '全遊戲地面系絕對天花板！不僅輸出遠超群雄，只要在隊伍中就能為全場地面、火、草系提供傷害加成。'
+        },
+        members: [
+          {
+            name: '暗影固拉多',
+            dexId: 383,
+            spriteId: 383,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '泥巴射擊',
+            charged: '斷崖之劍*',
+            tip: '非原始／超級型態中綜合表現最強的地面打手，「斷崖之劍」配合暗影加成破壞力驚人。'
+          },
+          {
+            name: '暗影烈咬陸鯊',
+            dexId: 445,
+            spriteId: 445,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '泥巴射擊',
+            charged: '大地之力*',
+            tip: '三倍抗電系傷害，打電系傳說頭目（如捷克羅姆、雷吉艾勒奇）時具備壓倒性優勢。'
+          },
+          {
+            name: '靈獸土地雲',
+            dexId: 645,
+            spriteId: 10021,
+            role: '非暗影地面第一',
+            variant: 'legendary',
+            fast: '泥巴射擊',
+            charged: '熱沙風暴*',
+            tip: '普通形態地面系最強打手！專屬招式「熱沙風暴」蓄能快、輸出高，投資性價比極佳。'
+          },
+          {
+            name: '暗影龍頭地鼠',
+            dexId: 530,
+            spriteId: 530,
+            role: '高性價比暗影主力',
+            variant: 'shadow',
+            fast: '擲泥',
+            charged: '熱沙之大地',
+            tip: '無需厲害招式學習器，且自帶鋼屬性抗性，面對帝牙盧卡或毒／岩石頭目時生存力極強。'
+          },
+          {
+            name: '一般固拉多',
+            dexId: 383,
+            spriteId: 383,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '泥巴射擊',
+            charged: '斷崖之劍*',
+            tip: '即便未進行原始回歸，搭配「斷崖之劍」依然是坦度與輸出兼備的一線地面核心。'
+          }
+        ]
+      },
+      {
+        id: 'fighting',
+        name: '格鬥系',
+        icon: '🥊',
+        isTop6: true,
+        accent: '#ef4444',
+        badgeBg: 'bg-red-500/20 text-red-300 border-red-500/40',
+        borderClass: 'border-red-500/40',
+        gradientClass: 'from-red-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['一般', '岩石', '鋼', '冰', '惡'],
+        lead: {
+          name: '超級路卡利歐',
+          dexId: 448,
+          spriteId: 10059,
+          role: '全隊格鬥加成核心',
+          variant: 'mega',
+          fast: '發勁*',
+          charged: '波導彈',
+          tip: '格鬥系秒傷天花板！搭配限定小招「發勁」蓄能極快，且鋼屬性抗性優良，打道館與團戰皆為首選。'
+        },
+        members: [
+          {
+            name: '凱路迪歐（覺悟的樣子）',
+            dexId: 647,
+            spriteId: 10024,
+            role: '幻之頂級主力',
+            variant: 'legendary',
+            fast: '踢倒',
+            charged: '神秘之劍*',
+            tip: '非超級型態格鬥系秒傷第一，專屬招式「神秘之劍」出招迅速，幾乎不會浪費能量就倒下。'
+          },
+          {
+            name: '代拉基翁',
+            dexId: 639,
+            spriteId: 639,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '二連踢',
+            charged: '聖劍*',
+            tip: '「二連踢＋聖劍」手感極佳、出招頻率全遊戲數一數二，拆道館幸福蛋與打傳說頭目都極好用。'
+          },
+          {
+            name: '暗影火焰雞',
+            dexId: 257,
+            spriteId: 257,
+            role: '暗影高爆發主力',
+            variant: 'shadow',
+            fast: '雙倍奉還',
+            charged: '波導彈',
+            tip: '火力極度兇猛的格鬥系玻璃大砲，適合在頭目非超能力／飛行招式時搶時間輸出。'
+          },
+          {
+            name: '暗影修建老匠',
+            dexId: 534,
+            spriteId: 534,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '雙倍奉還',
+            charged: '爆裂拳',
+            tip: '高攻擊＋高血量體質，搭配暗影 20% 加成與「爆裂拳」，兼具爆發與良好容錯率。'
+          },
+          {
+            name: '暗影怪力',
+            dexId: 68,
+            spriteId: 68,
+            role: '平民暗影核心',
+            variant: 'shadow',
+            fast: '雙倍奉還',
+            charged: '爆裂拳',
+            tip: '最容易湊齊多隻成隊的頂級格鬥打手，糖果取得容易且無需限定招式。'
+          }
+        ]
+      },
+      {
+        id: 'fire',
+        name: '火系',
+        icon: '🔥',
+        isTop6: true,
+        accent: '#f97316',
+        badgeBg: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+        borderClass: 'border-orange-500/40',
+        gradientClass: 'from-orange-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['草', '冰', '蟲', '鋼'],
+        lead: {
+          name: '超級噴火龍 Y / 超級火焰雞',
+          dexId: 6,
+          spriteId: 10035,
+          role: '全隊火系加成核心',
+          variant: 'mega',
+          fast: '火焰旋渦',
+          charged: '爆炸烈焰*',
+          tip: '超級噴火龍 Y 擁有極高特攻與耐久，超級火焰雞則秒傷略高一籌，兩者搭配「爆炸烈焰」皆為火系第一首選。'
+        },
+        members: [
+          {
+            name: '萊希拉姆',
+            dexId: 643,
+            spriteId: 643,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '火焰牙',
+            charged: '交錯火焰*',
+            tip: '非暗影／超級型態最強火系神獸，龍屬性使其抵抗草、水、電系招式，輸出穩定且全面。'
+          },
+          {
+            name: '暗影席多藍恩',
+            dexId: 485,
+            spriteId: 485,
+            role: '暗影神獸主力',
+            variant: 'shadow',
+            fast: '火焰旋渦',
+            charged: '熔岩風暴*',
+            tip: '火＋鋼擁有遊戲中最多的雙抗屬性，配合「熔岩風暴」與暗影加成，兼具超強火力與坦度。'
+          },
+          {
+            name: '暗影火焰雞',
+            dexId: 257,
+            spriteId: 257,
+            role: '暗影極限秒傷',
+            variant: 'shadow',
+            fast: '火焰旋渦',
+            charged: '爆炸烈焰*',
+            tip: '火系秒傷爆發力名列前茅，但防禦較薄，遇到高傷大招時建議適時閃躲。'
+          },
+          {
+            name: '火神蛾（暗影 / 一般）',
+            dexId: 637,
+            spriteId: 637,
+            role: '高攻火系主力',
+            variant: 'normal',
+            fast: '火焰旋渦',
+            charged: '過熱',
+            tip: '基礎攻擊力極高，無需限定招式就能依靠「過熱」打出頂尖火系傷害。'
+          },
+          {
+            name: '席多藍恩',
+            dexId: 485,
+            spriteId: 485,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '火焰旋渦',
+            charged: '熔岩風暴*',
+            tip: '學會「熔岩風暴」後火力躍升至一線水準，抗性極佳，非常適合穩紮穩打的持久戰。'
+          }
+        ]
+      },
+      {
+        id: 'ghost',
+        name: '幽靈系',
+        icon: '👻',
+        isTop6: true,
+        accent: '#a855f7',
+        badgeBg: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+        borderClass: 'border-purple-500/40',
+        gradientClass: 'from-purple-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['超能力', '幽靈'],
+        lead: {
+          name: '超級耿鬼',
+          dexId: 94,
+          spriteId: 10038,
+          role: '全隊幽靈加成核心',
+          variant: 'mega',
+          fast: '舌舔*',
+          charged: '暗影球',
+          tip: '幽靈系爆發力天花板！雖然防禦偏低，但開場幾十秒內能打出毀滅性傷害並大幅拉高全隊幽靈系輸出。'
+        },
+        members: [
+          {
+            name: '拂曉之翼奈克洛茲瑪',
+            dexId: 800,
+            spriteId: 10156,
+            role: '合體傳說天花板',
+            variant: 'legendary',
+            fast: '暗影爪',
+            charged: '暗影之光*',
+            tip: '非超級型態幽靈系絕對第一！專屬招式「暗影之光」威力高達 230，輸出與站場能力無可挑剔。'
+          },
+          {
+            name: '暗影水晶燈火靈',
+            dexId: 609,
+            spriteId: 609,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '禍不單行',
+            charged: '暗影球',
+            tip: '高攻擊種族值加上暗影 20% 加成，無需限定招式即為頂級幽靈打手。'
+          },
+          {
+            name: '起源騎拉帝納',
+            dexId: 487,
+            spriteId: 10007,
+            role: '高坦度傳說主力',
+            variant: 'legendary',
+            fast: '暗影爪',
+            charged: '暗影潛襲*',
+            tip: '血量與防禦極為厚實，搭配專屬招式「暗影潛襲」，在面對超夢等高攻頭目時容錯率最高。'
+          },
+          {
+            name: '暗影耿鬼',
+            dexId: 94,
+            spriteId: 94,
+            role: '暗影極限秒傷',
+            variant: 'shadow',
+            fast: '舌舔*',
+            charged: '暗影球',
+            tip: '標準玻璃大砲代表，在頭目使用格鬥或一般系招式時（三倍抗性）能發揮驚人站場與秒傷。'
+          },
+          {
+            name: '蕾冠王（騎黑馬的樣子）',
+            dexId: 898,
+            spriteId: 10194,
+            role: '傳說級潛力核心',
+            variant: 'legendary',
+            fast: '驚嚇',
+            charged: '星碎*',
+            tip: '擁有極端誇張的基礎攻擊力，搭配專屬「星碎」具備衝擊幽靈系最高秒傷的實力。'
+          }
+        ]
+      },
+      {
+        id: 'dark',
+        name: '惡系',
+        icon: '🌑',
+        isTop6: true,
+        accent: '#64748b',
+        badgeBg: 'bg-zinc-600/30 text-zinc-200 border-zinc-500/40',
+        borderClass: 'border-zinc-500/40',
+        gradientClass: 'from-zinc-700/25 via-slate-900 to-slate-900',
+        effectiveAgainst: ['超能力', '幽靈'],
+        lead: {
+          name: '超級班基拉斯',
+          dexId: 248,
+          spriteId: 10049,
+          role: '全隊惡系加成核心',
+          variant: 'mega',
+          fast: '咬住',
+          charged: '狂舞揮打',
+          tip: '惡系綜合戰力第一名！極高雙防加上「狂舞揮打」快速出招，能長時間留在場上為全隊提供惡系傷害加成。'
+        },
+        members: [
+          {
+            name: '暗影班基拉斯',
+            dexId: 248,
+            spriteId: 248,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '咬住',
+            charged: '狂舞揮打',
+            tip: '學會「狂舞揮打」後輸出大幅躍升，無需限定招式，是暗影惡系最穩定可靠的核心。'
+          },
+          {
+            name: '暗影三首惡龍',
+            dexId: 635,
+            spriteId: 635,
+            role: '暗影高秒傷主力',
+            variant: 'shadow',
+            fast: '咬住',
+            charged: '狂舞揮打*',
+            tip: '暗影惡系秒傷天花板！「狂舞揮打」三格氣出招極快，幾乎不會浪費任何一點能量。'
+          },
+          {
+            name: '達克萊伊',
+            dexId: 491,
+            spriteId: 491,
+            role: '幻之高攻主力',
+            variant: 'legendary',
+            fast: '大聲咆哮',
+            charged: '暗影球 / 惡之波動',
+            tip: '幻之寶可夢頂級輸出，「暗影球」打擊面與傷害略勝「惡之波動」，純惡系需求時可選惡之波動。'
+          },
+          {
+            name: '暗影瑪狃拉',
+            dexId: 461,
+            spriteId: 461,
+            role: '暗影速攻主力',
+            variant: 'shadow',
+            fast: '大聲咆哮',
+            charged: '欺詐',
+            tip: '惡＋冰雙棲型暗影打手，秒傷表現亮眼，適合在資源充足時作為惡系與冰系共用戰力。'
+          },
+          {
+            name: '一般三首惡龍',
+            dexId: 635,
+            spriteId: 635,
+            role: '高性價比惡系主力',
+            variant: 'normal',
+            fast: '咬住',
+            charged: '狂舞揮打*',
+            tip: '社群日招式「狂舞揮打」讓它成為最容易成隊的頂級惡系打手，兼具龍系抗性。'
+          }
+        ]
+      },
+      {
+        id: 'water',
+        name: '水系',
+        icon: '💧',
+        isTop6: false,
+        accent: '#0ea5e9',
+        badgeBg: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+        borderClass: 'border-sky-500/40',
+        gradientClass: 'from-sky-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['火', '地面', '岩石'],
+        lead: {
+          name: '原始蓋歐卡',
+          dexId: 382,
+          spriteId: 10077,
+          role: '全隊水系加成核心',
+          variant: 'mega',
+          fast: '攀瀑',
+          charged: '根源波動*',
+          tip: '水系絕對霸主！專屬招式「根源波動」威力強大，且只要在隊伍中就能為全場水、電、蟲系隊友提供傷害加成。'
+        },
+        members: [
+          {
+            name: '暗影蓋歐卡',
+            dexId: 382,
+            spriteId: 382,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '攀瀑',
+            charged: '根源波動*',
+            tip: '非原始回歸型態水系最強輸出，搭配暗影 20% 攻擊加成與「根源波動」火力極度驚人。'
+          },
+          {
+            name: '暗影巨沼怪',
+            dexId: 260,
+            spriteId: 260,
+            role: '暗影御三家主力',
+            variant: 'shadow',
+            fast: '水槍',
+            charged: '加農水炮*',
+            tip: '「水槍＋加農水炮」蓄能與出招極快，且水＋地面屬性免疫電系弱點，表現非常全面。'
+          },
+          {
+            name: '暗影帝王拿波',
+            dexId: 395,
+            spriteId: 395,
+            role: '暗影高抗性主力',
+            variant: 'shadow',
+            fast: '攀瀑',
+            charged: '加農水炮*',
+            tip: '水＋鋼雙屬性帶來極多抗性，配合「加農水炮」在場上能穩定打出高額總輸出。'
+          },
+          {
+            name: '甲賀忍蛙（飛水手裡劍）',
+            dexId: 658,
+            spriteId: 658,
+            role: '極速蓄能主力',
+            variant: 'normal',
+            fast: '飛水手裡劍*',
+            charged: '加農水炮*',
+            tip: '專屬小招「飛水手裡劍」蓄能速度全遊戲頂尖，幾乎每幾秒就能連發「加農水炮」，秒傷比肩神獸。'
+          },
+          {
+            name: '一般蓋歐卡',
+            dexId: 382,
+            spriteId: 382,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '攀瀑',
+            charged: '根源波動*',
+            tip: '高血防神獸代表，即便未原始回歸也具備一線水系輸出與極高生存力。'
+          }
+        ]
+      },
+      {
+        id: 'electric',
+        name: '電系',
+        icon: '⚡',
+        isTop6: false,
+        accent: '#eab308',
+        badgeBg: 'bg-yellow-500/20 text-yellow-300 border-yellow-500/40',
+        borderClass: 'border-yellow-500/40',
+        gradientClass: 'from-yellow-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['水', '飛行'],
+        lead: {
+          name: '超級雷電獸',
+          dexId: 310,
+          spriteId: 10055,
+          role: '全隊電系加成核心',
+          variant: 'mega',
+          fast: '雷電牙',
+          charged: '瘋狂伏特',
+          tip: '電系最強超級進化！無需任何限定招式，兩格氣「瘋狂伏特」穩定高傷並提供全隊電系加成。'
+        },
+        members: [
+          {
+            name: '暗影雷公',
+            dexId: 243,
+            spriteId: 243,
+            role: '暗影神獸主力',
+            variant: 'shadow',
+            fast: '電擊',
+            charged: '瘋狂伏特',
+            tip: '電系綜合輸出頂尖打手，「電擊＋瘋狂伏特」手極快且無需厲害招式學習器。'
+          },
+          {
+            name: '捷克羅姆',
+            dexId: 644,
+            spriteId: 644,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '蓄能焰襲',
+            charged: '交錯閃電*',
+            tip: '非暗影／超級型態最強電系神獸，龍屬性抵抗水系招式，打水系頭目（如蓋歐卡）表現極佳。'
+          },
+          {
+            name: '電束木',
+            dexId: 796,
+            spriteId: 796,
+            role: '究極異獸高攻主力',
+            variant: 'legendary',
+            fast: '電光',
+            charged: '放電',
+            tip: '基礎攻擊力高達 330，無需限定招式即可憑藉超高面板打出驚人電系秒傷。'
+          },
+          {
+            name: '暗影電擊魔獸',
+            dexId: 466,
+            spriteId: 466,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '電擊',
+            charged: '瘋狂伏特',
+            tip: '高攻擊力配合「瘋狂伏特」，秒傷甚至勝過一般捷克羅姆，唯獨防禦較薄需注意大招。'
+          },
+          {
+            name: '暗影自爆磁怪',
+            dexId: 462,
+            spriteId: 462,
+            role: '高抗性暗影主力',
+            variant: 'shadow',
+            fast: '電光',
+            charged: '瘋狂伏特',
+            tip: '電＋鋼擁有全遊戲最多的 12 種屬性抗性，面對飛行系或帶冰／鋼招式的頭目時極為耐打。'
+          }
+        ]
+      },
+      {
+        id: 'grass',
+        name: '草系',
+        icon: '🌿',
+        isTop6: false,
+        accent: '#22c55e',
+        badgeBg: 'bg-green-500/20 text-green-300 border-green-500/40',
+        borderClass: 'border-green-500/40',
+        gradientClass: 'from-green-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['水', '地面', '岩石'],
+        lead: {
+          name: '超級蜥蜴王',
+          dexId: 254,
+          spriteId: 10065,
+          role: '全隊草系加成核心',
+          variant: 'mega',
+          fast: '種子機關槍',
+          charged: '瘋狂植物*',
+          tip: '草系絕對王者！極快蓄能的「種子機關槍」搭配「瘋狂植物」，秒傷遙遙領先所有其他草系寶可夢。'
+        },
+        members: [
+          {
+            name: '紙御劍',
+            dexId: 798,
+            spriteId: 798,
+            role: '究極異獸天花板',
+            variant: 'legendary',
+            fast: '飛葉快刀',
+            charged: '葉刃',
+            tip: '非超級型態草系最強輸出！無需限定招式，草＋鋼抗性極佳且「葉刃」出招快如閃電。'
+          },
+          {
+            name: '暗影土台龜 / 暗影妙蛙花',
+            dexId: 389,
+            spriteId: 389,
+            role: '暗影御三家主力',
+            variant: 'shadow',
+            fast: '藤鞭',
+            charged: '瘋狂植物*',
+            tip: '搭配社群日招式「瘋狂植物」與暗影 20% 加成，是穩定且易於培養的草系核心。'
+          },
+          {
+            name: '暗影羅絲雷朵',
+            dexId: 407,
+            spriteId: 407,
+            role: '暗影高攻主力',
+            variant: 'shadow',
+            fast: '飛葉快刀',
+            charged: '打草結',
+            tip: '無需任何限定招式，兼具草系與毒系雙棲頂級輸出能力，培養性價比極高。'
+          },
+          {
+            name: '薩戮德',
+            dexId: 893,
+            spriteId: 893,
+            role: '幻之傳說主力',
+            variant: 'legendary',
+            fast: '藤鞭',
+            charged: '強力鞭打',
+            tip: '體質均衡優秀的幻之寶可夢，在面對水系與地面系頭目時具備極高的總輸出（TDO）。'
+          },
+          {
+            name: '謝米（天空形態）',
+            dexId: 492,
+            spriteId: 10006,
+            role: '幻之速攻主力',
+            variant: 'legendary',
+            fast: '魔法葉',
+            charged: '種子閃光*',
+            tip: '搭配專屬招式「種子閃光」擁有極高的草系爆發力，是頂級草系陣容的強力拼圖。'
+          }
+        ]
+      },
+      {
+        id: 'ice',
+        name: '冰系',
+        icon: '❄️',
+        isTop6: false,
+        accent: '#38bdf8',
+        badgeBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+        borderClass: 'border-cyan-500/40',
+        gradientClass: 'from-cyan-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['龍', '飛行', '地面', '草'],
+        lead: {
+          name: '超級暴雪王 / 超級冰鬼護',
+          dexId: 460,
+          spriteId: 10060,
+          role: '全隊冰系加成核心',
+          variant: 'mega',
+          fast: '細雪',
+          charged: '氣象球',
+          tip: '面對雙倍弱冰的傳說頭目（如烈空坐、土地雲、烈咬陸鯊）時，能為全隊冰系打手提供關鍵傷害加成。'
+        },
+        members: [
+          {
+            name: '闇黑酋雷姆 / 焰白酋雷姆',
+            dexId: 646,
+            spriteId: 10022,
+            role: '合體傳說天花板',
+            variant: 'legendary',
+            fast: '冰凍牙 / 冰息',
+            charged: '冰凍伏特* / 極寒冷焰*',
+            tip: '冰系絕對巔峰戰力！融合後的種族值與專屬冰系大招在攻克龍系與雙倍弱冰頭目時無可匹敵。'
+          },
+          {
+            name: '暗影象牙豬',
+            dexId: 473,
+            spriteId: 473,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '細雪',
+            charged: '雪崩',
+            tip: '無需限定招式，取得與培養親民，是遊戲中最受歡迎的冰系暗影神獸殺手。'
+          },
+          {
+            name: '迦勒爾達摩狒狒',
+            dexId: 555,
+            spriteId: 10177,
+            role: '高攻冰系主力',
+            variant: 'normal',
+            fast: '冰凍牙',
+            charged: '雪崩',
+            tip: '非暗影／傳說型態中冰系秒傷最高，無需限定招式，靠著「冰凍牙＋雪崩」就能打出誇張傷害。'
+          },
+          {
+            name: '暗影瑪狃拉',
+            dexId: 461,
+            spriteId: 461,
+            role: '暗影速攻主力',
+            variant: 'shadow',
+            fast: '冰礫',
+            charged: '雪崩',
+            tip: '出招速度極快的暗影打手，雙開招式後還可兼任惡系打手，資源利用率極高。'
+          },
+          {
+            name: '一般象牙豬',
+            dexId: 473,
+            spriteId: 473,
+            role: '平民冰系核心',
+            variant: 'normal',
+            fast: '細雪',
+            charged: '雪崩',
+            tip: '容易湊齊整隊 6 隻的經典冰系戰力，遇到雙倍弱冰頭目時輕鬆就能達成雙人討伐。'
+          }
+        ]
+      },
+      {
+        id: 'psychic',
+        name: '超能力系',
+        icon: '🔮',
+        isTop6: false,
+        accent: '#ec4899',
+        badgeBg: 'bg-pink-500/20 text-pink-300 border-pink-500/40',
+        borderClass: 'border-pink-500/40',
+        gradientClass: 'from-pink-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['格鬥', '毒'],
+        lead: {
+          name: '超級超夢 Y / 超級胡地',
+          dexId: 150,
+          spriteId: 10044,
+          role: '全隊超能力加成核心',
+          variant: 'mega',
+          fast: '精神利刃',
+          charged: '精神擊破*',
+          tip: '超級超夢 Y 擁有全遊戲最頂尖的基礎攻擊力之一，搭配「精神擊破」幾乎能碾壓所有弱超能力頭目。'
+        },
+        members: [
+          {
+            name: '暗影超夢',
+            dexId: 150,
+            spriteId: 150,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '精神利刃',
+            charged: '精神擊破*',
+            tip: '《Pokémon GO》最具代表性的極致暴力打手，不僅超能力系無敵，甚至能跨屬性客串多數團戰。'
+          },
+          {
+            name: '一般超夢',
+            dexId: 150,
+            spriteId: 150,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '精神利刃',
+            charged: '精神擊破*',
+            tip: '兩格氣「精神擊破」出招快、傷害高，即使是一般形態也遠超絕大多數超能力系寶可夢。'
+          },
+          {
+            name: '胡帕（解放胡帕）',
+            dexId: 720,
+            spriteId: 10086,
+            role: '幻之高攻主力',
+            variant: 'legendary',
+            fast: '念力',
+            charged: '精神強念',
+            tip: '基礎攻擊力高達 311，無需限定招式即具備僅次於超夢家族的超能力系輸出。'
+          },
+          {
+            name: '奈克洛茲瑪',
+            dexId: 800,
+            spriteId: 800,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '精神利刃',
+            charged: '光子噴湧*',
+            tip: '搭配專屬招式「光子噴湧」表現極為亮眼，是超能力系陣容中的強力傳說戰力。'
+          },
+          {
+            name: '暗影拉帝歐斯',
+            dexId: 381,
+            spriteId: 381,
+            role: '暗影神獸主力',
+            variant: 'shadow',
+            fast: '意念頭錘',
+            charged: '潔淨光芒*',
+            tip: '擁有暗影 20% 攻擊加成與專屬招式「潔淨光芒」，在面對格鬥系頭目時抗性極佳。'
+          }
+        ]
+      },
+      {
+        id: 'rock',
+        name: '岩石系',
+        icon: '🪨',
+        isTop6: false,
+        accent: '#b45309',
+        badgeBg: 'bg-stone-500/20 text-stone-200 border-stone-400/40',
+        borderClass: 'border-stone-400/40',
+        gradientClass: 'from-stone-600/25 via-slate-900 to-slate-900',
+        effectiveAgainst: ['飛行', '火', '冰', '蟲'],
+        lead: {
+          name: '超級班基拉斯 / 超級蒂安希',
+          dexId: 719,
+          spriteId: 10075,
+          role: '全隊岩石加成核心',
+          variant: 'mega',
+          fast: '落石',
+          charged: '岩崩',
+          tip: '超級蒂安希岩石系秒傷最高；超級班基拉斯（擊落*＋尖石攻擊）則坦度極高，兩者皆可作為岩石系核心。'
+        },
+        members: [
+          {
+            name: '暗影超甲狂犀',
+            dexId: 464,
+            spriteId: 464,
+            role: '暗影岩石天花板',
+            variant: 'shadow',
+            fast: '擊落',
+            charged: '岩石炮*',
+            tip: '非超級型態岩石系絕對第一！超高攻擊搭配神招「岩石炮」，打鳳王、火焰鳥等雙倍弱岩頭目必備。'
+          },
+          {
+            name: '暗影戰槌龍',
+            dexId: 409,
+            spriteId: 409,
+            role: '暗影極限秒傷',
+            variant: 'shadow',
+            fast: '擊落',
+            charged: '岩崩',
+            tip: '極端高攻的玻璃大砲，無需限定招式即可打出岩石系最高瞬間秒傷，適合競速討伐。'
+          },
+          {
+            name: '暗影班基拉斯',
+            dexId: 248,
+            spriteId: 248,
+            role: '高坦度暗影主力',
+            variant: 'shadow',
+            fast: '擊落*',
+            charged: '尖石攻擊',
+            tip: '綜合輸出與生存力極佳，雙抗火系與飛行系招式，打鳳王或炎帝時非常穩健。'
+          },
+          {
+            name: '一般超甲狂犀',
+            dexId: 464,
+            spriteId: 464,
+            role: '高性價比岩石主力',
+            variant: 'normal',
+            fast: '擊落',
+            charged: '岩石炮*',
+            tip: '坦度厚實、取得容易，只要擁有「岩石炮」就是最親民可靠的岩石系中流砥柱。'
+          },
+          {
+            name: '一般戰槌龍',
+            dexId: 409,
+            spriteId: 409,
+            role: '平民高攻主力',
+            variant: 'normal',
+            fast: '擊落',
+            charged: '岩崩',
+            tip: '完全不需限定招式，小招「擊落」配合兩格氣「岩崩」輸出效率極高。'
+          }
+        ]
+      },
+      {
+        id: 'fairy',
+        name: '妖精系',
+        icon: '✨',
+        isTop6: false,
+        accent: '#f472b6',
+        badgeBg: 'bg-rose-400/20 text-rose-200 border-rose-400/40',
+        borderClass: 'border-rose-400/40',
+        gradientClass: 'from-rose-500/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['龍', '惡', '格鬥'],
+        lead: {
+          name: '超級沙奈朵',
+          dexId: 282,
+          spriteId: 10051,
+          role: '全隊妖精加成核心',
+          variant: 'mega',
+          fast: '撒嬌',
+          charged: '魔法閃耀',
+          tip: '妖精系最強戰力！無需任何限定招式，雙抗龍系與格鬥系招式，面對惡食大王或三首惡龍時具備雙倍剋制優勢。'
+        },
+        members: [
+          {
+            name: '眷戀雲（化身形態）',
+            dexId: 905,
+            spriteId: 905,
+            role: '妖精系傳說秒傷第一',
+            variant: 'legendary',
+            fast: '妖精之風',
+            charged: '魔法閃耀',
+            tip: '非超級型態妖精系秒傷天花板！蓄能極快的「妖精之風」搭配「魔法閃耀」，無需限定招式即可上陣。'
+          },
+          {
+            name: '暗影沙奈朵',
+            dexId: 282,
+            spriteId: 282,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '撒嬌',
+            charged: '魔法閃耀',
+            tip: '「撒嬌」單下點傷極痛，配合暗影 20% 加成，在面對龍系與格鬥系頭目時輸出極為穩定。'
+          },
+          {
+            name: '哲爾尼亞斯',
+            dexId: 716,
+            spriteId: 716,
+            role: '高坦度傳說主力',
+            variant: 'legendary',
+            fast: '大地掌控*',
+            charged: '月亮之力',
+            tip: '學會限定小招「大地掌控」後蓄能速度飛躍成長，兼具頂級坦度與一線妖精系輸出。'
+          },
+          {
+            name: '卡璞・蝶蝶',
+            dexId: 786,
+            spriteId: 786,
+            role: '傳說速攻主力',
+            variant: 'legendary',
+            fast: '念力',
+            charged: '自然之怒*',
+            tip: '專屬招式「自然之怒」出招極快、傷害高，大幅彌補了缺乏妖精系小招的短板。'
+          },
+          {
+            name: '波克基斯',
+            dexId: 468,
+            spriteId: 468,
+            role: '高抗性平民主力',
+            variant: 'normal',
+            fast: '撒嬌',
+            charged: '魔法閃耀',
+            tip: '妖精＋飛行雙屬性對龍、格鬥、地面系都有極佳抗性，是容易培養的穩健型戰力。'
+          }
+        ]
+      },
+      {
+        id: 'flying',
+        name: '飛行系',
+        icon: '🦅',
+        isTop6: false,
+        accent: '#60a5fa',
+        badgeBg: 'bg-blue-400/20 text-blue-200 border-blue-400/40',
+        borderClass: 'border-blue-400/40',
+        gradientClass: 'from-blue-500/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['草', '格鬥', '蟲'],
+        lead: {
+          name: '超級烈空坐',
+          dexId: 384,
+          spriteId: 10079,
+          role: '全隊飛行加成核心',
+          variant: 'mega',
+          fast: '空氣斬',
+          charged: '畫龍點睛*',
+          tip: '專屬招式「畫龍點睛」威力高達 140 且冷卻極短，超級烈空坐的飛行系秒傷幾乎斷層領先所有其他寶可夢。'
+        },
+        members: [
+          {
+            name: '暗影火焰鳥',
+            dexId: 146,
+            spriteId: 146,
+            role: '暗影神獸主力',
+            variant: 'shadow',
+            fast: '翅膀攻擊*',
+            charged: '神鳥猛擊*',
+            tip: '非超級型態飛行系最強打手！面對雙倍弱飛行的畢力吉翁或費洛美螂時能發揮驚人摧毀力。'
+          },
+          {
+            name: '一般烈空坐',
+            dexId: 384,
+            spriteId: 384,
+            role: '頂級傳說主力',
+            variant: 'legendary',
+            fast: '空氣斬',
+            charged: '畫龍點睛*',
+            tip: '即便未超級進化，只要學會「畫龍點睛」依然穩居飛行系最前排。'
+          },
+          {
+            name: '伊裴爾塔爾',
+            dexId: 717,
+            spriteId: 717,
+            role: '高坦度傳說主力',
+            variant: 'legendary',
+            fast: '起風',
+            charged: '死亡之翼*',
+            tip: '專屬招式「死亡之翼」蓄能快、出招迅速，加上厚實血防，綜合戰力十分優秀。'
+          },
+          {
+            name: '暗影姆克鷹',
+            dexId: 398,
+            spriteId: 398,
+            role: '平民暗影高攻主力',
+            variant: 'shadow',
+            fast: '起風*',
+            charged: '勇鳥猛攻',
+            tip: '高基礎攻擊搭配暗影加成，是容易入手且秒傷直逼神獸的飛行系暗影奇兵。'
+          },
+          {
+            name: '暗影烏鴉頭頭',
+            dexId: 430,
+            spriteId: 430,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '啄',
+            charged: '神鳥猛擊',
+            tip: '無需限定招式即可上陣的高攻暗影打手，兩格氣「神鳥猛擊」輸出穩定。'
+          }
+        ]
+      },
+      {
+        id: 'bug',
+        name: '蟲系',
+        icon: '🐞',
+        isTop6: false,
+        accent: '#84cc16',
+        badgeBg: 'bg-lime-500/20 text-lime-300 border-lime-500/40',
+        borderClass: 'border-lime-500/40',
+        gradientClass: 'from-lime-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['草', '超能力', '惡'],
+        lead: {
+          name: '超級赫拉克羅斯 / 超級凱羅斯',
+          dexId: 214,
+          spriteId: 10047,
+          role: '全隊蟲系加成核心',
+          variant: 'mega',
+          fast: '蟲之抵抗',
+          charged: '超級角擊',
+          tip: '面對雙倍弱蟲的胡帕（解放胡帕）或薩戮德時，超級赫拉克羅斯與超級凱羅斯能帶來最頂尖的蟲系爆發。'
+        },
+        members: [
+          {
+            name: '火神蛾（暗影 / 一般）',
+            dexId: 637,
+            spriteId: 637,
+            role: '蟲系最強輸出',
+            variant: 'normal',
+            fast: '蟲咬',
+            charged: '蟲鳴',
+            tip: '無論一般或暗影型態皆為蟲系非超級型態最強輸出，抗草與格鬥系招式表現亮眼。'
+          },
+          {
+            name: '費洛美螂',
+            dexId: 795,
+            spriteId: 795,
+            role: '究極異獸極限秒傷',
+            variant: 'legendary',
+            fast: '蟲咬',
+            charged: '蟲鳴',
+            tip: '基礎攻擊力高達 316 的極致玻璃大砲，秒傷全蟲系數一數二，但需注意躲避頭目大招。'
+          },
+          {
+            name: '暗影凱羅斯',
+            dexId: 127,
+            spriteId: 127,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '蟲咬',
+            charged: '十字剪',
+            tip: '三格氣「十字剪」出招極快，配合暗影 20% 攻擊加成能流暢打出高額蟲系傷害。'
+          },
+          {
+            name: '暗影巨鉗螳螂',
+            dexId: 212,
+            spriteId: 212,
+            role: '高抗性暗影主力',
+            variant: 'shadow',
+            fast: '連斬',
+            charged: '十字剪',
+            tip: '蟲＋鋼僅弱火系，面對草系與超能力系頭目時抗性極佳，站場時間遠超其他蟲系打手。'
+          },
+          {
+            name: '鍬農炮蟲',
+            dexId: 738,
+            spriteId: 738,
+            role: '平民蟲系核心',
+            variant: 'normal',
+            fast: '蟲咬',
+            charged: '十字剪',
+            tip: '無需限定招式且取得容易，高特攻種族值讓它成為最親民實用的蟲系主力。'
+          }
+        ]
+      },
+      {
+        id: 'poison',
+        name: '毒系',
+        icon: '☠️',
+        isTop6: false,
+        accent: '#c084fc',
+        badgeBg: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/40',
+        borderClass: 'border-fuchsia-500/40',
+        gradientClass: 'from-fuchsia-600/20 via-slate-900 to-slate-900',
+        effectiveAgainst: ['草', '妖精'],
+        lead: {
+          name: '超級耿鬼 / 超級大針蜂',
+          dexId: 94,
+          spriteId: 10038,
+          role: '全隊毒系加成核心',
+          variant: 'mega',
+          fast: '舌舔',
+          charged: '污泥炸彈',
+          tip: '面對卡璞・哞哞（雙倍弱毒）或妖精系傳說頭目時，超級耿鬼能提供全遊戲最高的毒系秒傷與隊友加成。'
+        },
+        members: [
+          {
+            name: '虛吾伊德',
+            dexId: 793,
+            spriteId: 793,
+            role: '究極異獸毒系第一',
+            variant: 'legendary',
+            fast: '毒擊',
+            charged: '污泥炸彈',
+            tip: '非超級型態毒系綜合最強！無需限定招式，高攻高血且抗妖精系，是打妖精神獸的王牌。'
+          },
+          {
+            name: '暗影羅絲雷朵',
+            dexId: 407,
+            spriteId: 407,
+            role: '暗影輸出主力',
+            variant: 'shadow',
+            fast: '毒擊',
+            charged: '污泥炸彈',
+            tip: '「毒擊＋污泥炸彈」組合手感極順，配合暗影 20% 加成秒傷直逼虛吾伊德。'
+          },
+          {
+            name: '一般羅絲雷朵',
+            dexId: 407,
+            spriteId: 407,
+            role: '平民毒系核心',
+            variant: 'normal',
+            fast: '毒擊',
+            charged: '污泥炸彈',
+            tip: '容易取得且不綁定限定招式，雙抗草系傷害，打草＋妖精頭目時性價比極高。'
+          },
+          {
+            name: '暗影毒骷蛙',
+            dexId: 454,
+            spriteId: 454,
+            role: '暗影速攻主力',
+            variant: 'shadow',
+            fast: '毒擊',
+            charged: '污泥炸彈',
+            tip: '暗影形態攻擊力大幅提升，是容易湊齊糖果的二線強力毒系補充戰力。'
+          },
+          {
+            name: '無極汰那',
+            dexId: 890,
+            spriteId: 890,
+            role: '傳說級潛力核心',
+            variant: 'legendary',
+            fast: '毒擊',
+            charged: '污泥炸彈 / 極巨砲',
+            tip: '擁有傳說級龐大種族值，未來完全解放後具備衝擊毒系巔峰的強大實力。'
+          }
+        ]
+      }
+    ];
+
+    // 狀態管理
+    let activeFilter = 'all'; // 'all' | 'top6' | 個別屬性 id
+    let searchQuery = '';
+    let ownFilter = 'all'; // 'all' | 'owned' | 'missing'
+
+    /* ===== 擁有狀態：以寶可夢名稱為鍵，存入本地 owned.json（透過本機伺服器），
+       若直接以檔案開啟（無伺服器）則退回瀏覽器 localStorage ===== */
+    let owned = new Set();
+    let useServer = false;
+    let saveTimer = null;
+    const LS_KEY = 'pogo-owned-v1';
+
+    function setStatus(text, isErr) {
+      const el = document.getElementById('saveStatus');
+      el.textContent = text;
+      el.classList.toggle('err', !!isErr);
+    }
+
+    async function loadOwned() {
+      try {
+        const r = await fetch('/api/owned', { cache: 'no-store' });
+        if (!r.ok) throw new Error('http ' + r.status);
+        const data = await r.json();
+        owned = new Set(data.owned || []);
+        useServer = true;
+        setStatus('已連接 owned.json');
+      } catch (e) {
+        try { owned = new Set(JSON.parse(localStorage.getItem(LS_KEY) || '[]')); } catch (_) {}
+        setStatus('⚠ 未連接本機伺服器，僅存於瀏覽器暫存', true);
+      }
+    }
+
+    function persistOwned() {
+      const list = [...owned].sort();
+      try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch (_) {}
+      if (!useServer) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(async () => {
+        try {
+          const r = await fetch('/api/owned', {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ owned: list })
+          });
+          if (!r.ok) throw new Error();
+          setStatus('已儲存 ' + new Date().toLocaleTimeString());
+        } catch (e) { setStatus('⚠ 儲存失敗', true); }
+      }, 150);
+    }
+
+    function allPokeNames() {
+      const s = new Set();
+      TYPE_ROSTERS.forEach(r => { s.add(r.lead.name); r.members.forEach(m => s.add(m.name)); });
+      return s;
+    }
+
+    function updateOwnedStats() {
+      const names = allPokeNames();
+      document.getElementById('ownedTotal').textContent = names.size;
+      document.getElementById('ownedCount').textContent = [...names].filter(n => owned.has(n)).length;
+      document.querySelectorAll('.own-filter-btn').forEach(b => {
+        const on = b.dataset.own === ownFilter;
+        b.className = 'own-filter-btn px-2.5 py-1 ' + (on ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'bg-slate-900/90 text-slate-300');
+      });
+    }
+
+    window.toggleOwned = function (name, checked, ev) {
+      if (ev) ev.stopPropagation();
+      if (checked) owned.add(name); else owned.delete(name);
+      persistOwned();
+      renderRosters();
+    };
+
+    function ownToggleHTML(name) {
+      const on = owned.has(name);
+      const safe = name.replace(/'/g, "\\'");
+      return `<label class="own-toggle ${on ? 'is-owned' : ''}" onclick="event.stopPropagation()" title="標記為已擁有">
+        <input type="checkbox" ${on ? 'checked' : ''} onclick="event.stopPropagation()" onchange="toggleOwned('${safe}', this.checked, event)" />
+        ${on ? '已擁有' : '未擁有'}
+      </label>`;
+    }
+
+    // DOM 元素參考
+    const filterBar = document.getElementById('filterBar');
+    const rosterContainer = document.getElementById('rosterContainer');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const resultSummary = document.getElementById('resultSummary');
+    const emptyState = document.getElementById('emptyState');
+    const quickTop6Btn = document.getElementById('quickTop6Btn');
+    const resetAllBtn = document.getElementById('resetAllBtn');
+
+    // Modal DOM 元素
+    const detailModal = document.getElementById('detailModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalBadges = document.getElementById('modalBadges');
+    const modalImg = document.getElementById('modalImg');
+    const modalTypeTag = document.getElementById('modalTypeTag');
+    const modalName = document.getElementById('modalName');
+    const modalRoleDesc = document.getElementById('modalRoleDesc');
+    const modalFastMove = document.getElementById('modalFastMove');
+    const modalChargedMove = document.getElementById('modalChargedMove');
+    const modalEliteNotice = document.getElementById('modalEliteNotice');
+    const modalTip = document.getElementById('modalTip');
+
+    /**
+     * 圖片備援處理函式：
+     * 1. 若特殊型態 ID (spriteId) 載入失敗，自動改試基礎全國圖鑑 ID (dexId)
+     * 2. 若基礎圖鑑 ID 仍載入失敗，則替換為內嵌精緻精靈球 SVG 圖示，保證畫面絕不破圖
+     */
+    window.handleImgError = function (imgEl, dexId) {
+      const fallbackUrl = getArtworkUrl(dexId);
+      if (!imgEl.dataset.triedFallback && imgEl.src !== fallbackUrl) {
+        imgEl.dataset.triedFallback = 'true';
+        imgEl.src = fallbackUrl;
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = "data:image/svg+xml;utf8," + encodeURIComponent(`
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+            <circle cx="60" cy="60" r="50" fill="#1e293b" stroke="#38bdf8" stroke-width="4"/>
+            <path d="M10 60h34m32 0h34" stroke="#38bdf8" stroke-width="4"/>
+            <circle cx="60" cy="60" r="14" fill="#0f172a" stroke="#38bdf8" stroke-width="4"/>
+          </svg>
+        `);
+      }
+    };
+
+    /**
+     * 渲染頂部屬性篩選按鈕列
+     */
+    function renderFilterBar() {
+      const baseButtons = [
+        { id: 'all', label: '全部 (17系)', icon: '🌐' },
+        { id: 'top6', label: '高泛用 Top 6', icon: '⭐' },
+      ];
+
+      const typeButtons = TYPE_ROSTERS.map(t => ({
+        id: t.id,
+        label: t.name.replace('系', ''),
+        icon: t.icon
+      }));
+
+      const allBtns = [...baseButtons, ...typeButtons];
+
+      filterBar.innerHTML = allBtns.map(btn => {
+        const isActive = activeFilter === btn.id;
+        const activeClass = isActive
+          ? 'bg-sky-500 text-slate-950 font-extrabold border-sky-400 shadow-md shadow-sky-500/25'
+          : 'bg-slate-900/90 text-slate-300 border-slate-700/80 hover:border-slate-500 hover:text-white font-medium';
+        return `
+          <button
+            type="button"
+            data-filter="${btn.id}"
+            class="filter-btn shrink-0 inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs transition ${activeClass}"
+          >
+            <span>${btn.icon}</span>
+            <span>${btn.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilter = btn.dataset.filter;
+          renderFilterBar();
+          renderRosters();
+        });
+      });
+    }
+
+    /**
+     * 格式化招式名稱（將帶有 * 的限定招式加上醒目徽章）
+     */
+    function formatMoveHTML(moveStr) {
+      if (!moveStr.includes('*')) return `<span>${moveStr}</span>`;
+      return moveStr.split('/').map(part => {
+        const trimmed = part.trim();
+        if (trimmed.endsWith('*')) {
+          const clean = trimmed.slice(0, -1);
+          return `<span class="inline-flex items-center gap-0.5 text-amber-300">${clean}<span class="rounded bg-amber-500/20 px-1 text-[10px] font-black text-amber-300">*限定</span></span>`;
+        }
+        return `<span>${trimmed}</span>`;
+      }).join(' <span class="text-slate-500">/</span> ');
+    }
+
+    /**
+     * 取得角色定位標籤樣式
+     */
+    function getVariantBadge(variant, role) {
+      if (variant === 'mega') {
+        return `<span class="inline-flex items-center gap-1 rounded-md border border-amber-400/40 bg-amber-400/15 px-2 py-0.5 text-[11px] font-extrabold text-amber-300">👑 ${role}</span>`;
+      }
+      if (variant === 'shadow') {
+        return `<span class="inline-flex items-center gap-1 rounded-md border border-purple-400/40 bg-purple-500/20 px-2 py-0.5 text-[11px] font-bold text-purple-300">🔥 ${role}</span>`;
+      }
+      if (variant === 'legendary') {
+        return `<span class="inline-flex items-center gap-1 rounded-md border border-sky-400/40 bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-300">⚡ ${role}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 rounded-md border border-emerald-400/40 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-300">✦ ${role}</span>`;
+    }
+
+    /**
+     * 渲染所有符合篩選與搜尋條件的屬性陣容區塊
+     */
+    function renderRosters() {
+      const q = searchQuery.trim().toLowerCase();
+
+      const filtered = TYPE_ROSTERS.filter(roster => {
+        // 1. 屬性分類篩選
+        if (activeFilter === 'top6' && !roster.isTop6) return false;
+        if (activeFilter !== 'all' && activeFilter !== 'top6' && roster.id !== activeFilter) return false;
+
+        // 1.5 擁有狀態篩選：整組都不符合就隱藏
+        if (ownFilter !== 'all') {
+          const hit = [roster.lead, ...roster.members].some(p => ownFilter === 'owned' ? owned.has(p.name) : !owned.has(p.name));
+          if (!hit) return false;
+        }
+
+        // 2. 關鍵字搜尋（比對屬性名稱、剋制屬性、隊長與隊員名稱、招式名稱）
+        if (!q) return true;
+
+        const matchType = roster.name.toLowerCase().includes(q);
+        const matchEffective = roster.effectiveAgainst.some(eff => eff.toLowerCase().includes(q));
+        const allPokes = [roster.lead, ...roster.members];
+        const matchPoke = allPokes.some(p =>
+          p.name.toLowerCase().includes(q) ||
+          evoFamilyNames(p).some(n => n.toLowerCase().includes(q)) ||
+          p.fast.toLowerCase().includes(q) ||
+          p.charged.toLowerCase().includes(q)
+        );
+
+        return matchType || matchEffective || matchPoke;
+      });
+
+      const ownPass = p => ownFilter === 'all' || (ownFilter === 'owned' ? owned.has(p.name) : !owned.has(p.name));
+      updateOwnedStats();
+
+      // 更新統計摘要
+      if (filtered.length === 0) {
+        rosterContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        resultSummary.textContent = '找不到符合條件的陣容';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      resultSummary.textContent = `共顯示 ${filtered.length} 種屬性最佳團體戰陣容`;
+
+      rosterContainer.innerHTML = filtered.map(roster => {
+        const leadImg = getArtworkUrl(roster.lead.spriteId);
+
+        const membersHTML = roster.members.map((member, idx) => {
+          if (!ownPass(member)) return '';
+          const mImg = getArtworkUrl(member.spriteId);
+          const isShadow = member.variant === 'shadow';
+          const cardBorder = isShadow
+            ? 'border-purple-500/35 hover:border-purple-400 shadow-aura'
+            : 'border-slate-800 hover:border-sky-500/60';
+
+          return `
+            <div
+              onclick="openPokemonModal('${roster.id}', ${idx})"
+              class="poke-card ${owned.has(member.name) ? 'owned' : 'missing'} group cursor-pointer relative flex flex-col justify-between rounded-xl border ${cardBorder} bg-[#111927] p-3.5"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-black text-slate-400">#${idx + 2}</span>
+                  ${getVariantBadge(member.variant, member.role)}
+                </div>
+
+                <!-- 寶可夢官方插畫 -->
+                <div class="my-2.5 flex h-24 items-center justify-center rounded-lg bg-slate-900/80 p-2 relative overflow-hidden">
+                  ${isShadow ? '<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-purple-600/15 to-transparent"></div>' : ''}
+                  <img
+                    src="${mImg}"
+                    alt="${member.name}"
+                    loading="lazy"
+                    onerror="handleImgError(this, ${member.dexId})"
+                    class="h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-[0_4px_8px_rgba(0,0,0,0.6)]"
+                  />
+                </div>
+
+                <h4 class="text-sm font-extrabold text-white group-hover:text-sky-300 transition line-clamp-1" title="${member.name}">
+                  ${member.name}
+                </h4>
+                <div class="mt-1.5">${ownToggleHTML(member.name)}</div>
+              </div>
+
+              <!-- 招式資訊 -->
+              <div class="mt-2.5 space-y-1 border-t border-slate-800/90 pt-2 text-xs">
+                <div class="flex items-center justify-between gap-1 text-slate-400">
+                  <span class="shrink-0 text-[11px]">小招</span>
+                  <span class="truncate font-semibold text-slate-200">${formatMoveHTML(member.fast)}</span>
+                </div>
+                <div class="flex items-center justify-between gap-1 text-slate-400">
+                  <span class="shrink-0 text-[11px]">大招</span>
+                  <span class="truncate font-semibold text-slate-200">${formatMoveHTML(member.charged)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="overflow-hidden rounded-2xl border ${roster.borderClass} bg-[#0d131f] shadow-xl">
+            <!-- 屬性標頭區 -->
+            <div class="bg-gradient-to-r ${roster.gradientClass} border-b border-slate-800/80 px-5 py-4">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-10 w-10 items-center justify-center rounded-xl border ${roster.badgeBg} text-xl">
+                    ${roster.icon}
+                  </span>
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <h2 class="text-xl font-black text-white">${roster.name}最佳陣容</h2>
+                      <span class="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-300">✅ ${[roster.lead, ...roster.members].filter(p => owned.has(p.name)).length}/${1 + roster.members.length}</span>
+                      ${roster.isTop6 ? '<span class="rounded-md bg-amber-500/20 border border-amber-500/40 px-2 py-0.5 text-[11px] font-bold text-amber-300">⭐ 高泛用優先培養</span>' : ''}
+                    </div>
+                    <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-300">
+                      <span class="text-slate-400">剋制頭目屬性：</span>
+                      ${roster.effectiveAgainst.map(target => `
+                        <span class="rounded-md border border-slate-700 bg-slate-800/90 px-2 py-0.5 font-bold text-sky-300">
+                          ${target}系
+                        </span>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 陣容內容網格 -->
+            <div class="p-4 sm:p-5">
+              <!-- 第 1 隻：全隊屬性加成核心（獨立高亮展示） -->
+              ${ownPass(roster.lead) ? '' : '<!-- lead hidden -->'}
+              <div
+                style="${ownPass(roster.lead) ? '' : 'display:none'}"
+                onclick="openPokemonModal('${roster.id}', -1)"
+                class="poke-card ${owned.has(roster.lead.name) ? 'owned' : 'missing'} mega-aura group mb-4 cursor-pointer rounded-xl border border-amber-400/40 bg-gradient-to-r from-amber-500/10 via-[#131c2e] to-[#111927] p-4 transition hover:border-amber-300"
+              >
+                <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div class="flex items-center gap-4">
+                    <div class="relative flex h-24 w-24 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-slate-900/90 p-2">
+                      <span class="absolute -top-2 -left-2 rounded-lg bg-amber-400 px-2 py-0.5 text-[11px] font-black text-slate-950 shadow">
+                        第 1 隻核心
+                      </span>
+                      <img
+                        src="${leadImg}"
+                        alt="${roster.lead.name}"
+                        loading="lazy"
+                        onerror="handleImgError(this, ${roster.lead.dexId})"
+                        class="h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-110 drop-shadow-[0_6px_10px_rgba(0,0,0,0.65)]"
+                      />
+                    </div>
+                    <div>
+                      <div class="mb-1 flex flex-wrap items-center gap-2">
+                        ${getVariantBadge(roster.lead.variant, roster.lead.role)}
+                        <span class="text-[11px] font-semibold text-amber-200/80">提供全場隊友同屬性傷害加成</span>
+                      </div>
+                      <h3 class="text-lg font-black text-white group-hover:text-amber-300 transition">
+                        ${roster.lead.name}
+                      </h3>
+                      <div class="mt-1">${ownToggleHTML(roster.lead.name)}</div>
+                      <p class="mt-1 line-clamp-1 text-xs text-slate-400">
+                        ${roster.lead.tip}
+                      </p>
+                    </div>
+                  </div>
+
+                  <!-- 隊長招式框 -->
+                  <div class="flex shrink-0 flex-row gap-2 sm:flex-col sm:w-52">
+                    <div class="flex-1 rounded-lg border border-slate-700/70 bg-slate-900/90 px-3 py-1.5 text-xs">
+                      <span class="block text-[10px] text-slate-400">一般招式（小招）</span>
+                      <span class="font-bold text-white">${formatMoveHTML(roster.lead.fast)}</span>
+                    </div>
+                    <div class="flex-1 rounded-lg border border-slate-700/70 bg-slate-900/90 px-3 py-1.5 text-xs">
+                      <span class="block text-[10px] text-slate-400">特殊招式（大招）</span>
+                      <span class="font-bold text-white">${formatMoveHTML(roster.lead.charged)}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 後續 5 隻頂級輸出主力 -->
+              <div class="mb-2 flex items-center justify-between text-xs font-bold text-slate-400">
+                <span>後續 5 隻頂級輸出主力（依綜合強度與實戰穩定度排序）</span>
+              </div>
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+                ${membersHTML}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* 進化路線資料（來源：PokeAPI，名稱為繁體中文），以 species id 為鍵 */
+    const EVO_DATA = {"species":{"超級烈空坐":[384],"起源帝牙盧卡":[483],"起源帕路奇亞":[484],"暗影烈空坐":[384],"暗影帝牙盧卡":[483],"暗影快龍 / 暗影暴飛龍":[149,373],"超級巨金怪 / 超級路卡利歐":[376,448],"蒼響（劍之王）":[888],"藏瑪然特（盾之王）":[889],"日蝕奈克洛茲瑪":[800],"暗影巨金怪":[376],"原始固拉多":[383],"暗影固拉多":[383],"暗影烈咬陸鯊":[445],"靈獸土地雲":[645],"暗影龍頭地鼠":[530],"一般固拉多":[383],"超級路卡利歐":[448],"凱路迪歐（覺悟的樣子）":[647],"代拉基翁":[639],"暗影火焰雞":[257],"暗影修建老匠":[534],"暗影怪力":[68],"超級噴火龍 Y / 超級火焰雞":[6,257],"萊希拉姆":[643],"暗影席多藍恩":[485],"火神蛾（暗影 / 一般）":[637],"席多藍恩":[485],"超級耿鬼":[94],"拂曉之翼奈克洛茲瑪":[800],"暗影水晶燈火靈":[609],"起源騎拉帝納":[487],"暗影耿鬼":[94],"蕾冠王（騎黑馬的樣子）":[898],"超級班基拉斯":[248],"暗影班基拉斯":[248],"暗影三首惡龍":[635],"達克萊伊":[491],"暗影瑪狃拉":[461],"一般三首惡龍":[635],"原始蓋歐卡":[382],"暗影蓋歐卡":[382],"暗影巨沼怪":[260],"暗影帝王拿波":[395],"甲賀忍蛙（飛水手裡劍）":[658],"一般蓋歐卡":[382],"超級雷電獸":[310],"暗影雷公":[243],"捷克羅姆":[644],"電束木":[796],"暗影電擊魔獸":[466],"暗影自爆磁怪":[462],"超級蜥蜴王":[254],"紙御劍":[798],"暗影土台龜 / 暗影妙蛙花":[389,3],"暗影羅絲雷朵":[407],"薩戮德":[893],"謝米（天空形態）":[492],"超級暴雪王 / 超級冰鬼護":[460,362],"闇黑酋雷姆 / 焰白酋雷姆":[646],"暗影象牙豬":[473],"迦勒爾達摩狒狒":[555],"一般象牙豬":[473],"超級超夢 Y / 超級胡地":[150,65],"暗影超夢":[150],"一般超夢":[150],"胡帕（解放胡帕）":[720],"奈克洛茲瑪":[800],"暗影拉帝歐斯":[381],"超級班基拉斯 / 超級蒂安希":[248,719],"暗影超甲狂犀":[464],"暗影戰槌龍":[409],"一般超甲狂犀":[464],"一般戰槌龍":[409],"超級沙奈朵":[282],"眷戀雲（化身形態）":[905],"暗影沙奈朵":[282],"哲爾尼亞斯":[716],"卡璞・蝶蝶":[786],"波克基斯":[468],"暗影火焰鳥":[146],"一般烈空坐":[384],"伊裴爾塔爾":[717],"暗影姆克鷹":[398],"暗影烏鴉頭頭":[430],"超級赫拉克羅斯 / 超級凱羅斯":[214,127],"費洛美螂":[795],"暗影凱羅斯":[127],"暗影巨鉗螳螂":[212],"鍬農炮蟲":[738],"超級耿鬼 / 超級大針蜂":[94,15],"虛吾伊德":[793],"一般羅絲雷朵":[407],"暗影毒骷蛙":[454],"無極汰那":[890]},"anc":{"3":[1,2],"6":[4,5],"15":[13,14],"65":[63,64],"68":[66,67],"94":[92,93],"127":[],"146":[],"149":[147,148],"150":[],"212":[123],"214":[],"243":[],"248":[246,247],"254":[252,253],"257":[255,256],"260":[258,259],"282":[280,281],"310":[309],"373":[371,372],"376":[374,375],"381":[],"382":[],"383":[],"384":[],"389":[387,388],"395":[393,394],"398":[396,397],"407":[406,315],"409":[408],"430":[198],"445":[443,444],"448":[447],"454":[453],"460":[459],"461":[215],"462":[81,82],"464":[111,112],"466":[239,125],"468":[175,176],"473":[220,221],"483":[],"484":[],"485":[],"487":[],"491":[],"492":[],"530":[529],"534":[532,533],"555":[554],"609":[607,608],"635":[633,634],"637":[636],"639":[],"643":[],"644":[],"645":[],"646":[],"647":[],"658":[656,657],"716":[],"717":[],"719":[],"720":[],"738":[736,737],"786":[],"793":[],"795":[],"796":[],"798":[],"800":[],"888":[],"889":[],"890":[],"893":[],"898":[],"905":[],"362":[361]},"names":{"1":"妙蛙種子","2":"妙蛙草","3":"妙蛙花","4":"小火龍","5":"火恐龍","6":"噴火龍","13":"獨角蟲","14":"鐵殼蛹","15":"大針蜂","63":"凱西","64":"勇基拉","65":"胡地","66":"腕力","67":"豪力","68":"怪力","92":"鬼斯","93":"鬼斯通","94":"耿鬼","127":"凱羅斯","146":"火焰鳥","147":"迷你龍","148":"哈克龍","149":"快龍","150":"超夢","123":"飛天螳螂","212":"巨鉗螳螂","214":"赫拉克羅斯","243":"雷公","246":"幼基拉斯","247":"沙基拉斯","248":"班基拉斯","252":"木守宮","253":"森林蜥蜴","254":"蜥蜴王","255":"火稚雞","256":"力壯雞","257":"火焰雞","258":"水躍魚","259":"沼躍魚","260":"巨沼怪","280":"拉魯拉絲","281":"奇魯莉安","282":"沙奈朵","309":"落雷獸","310":"雷電獸","371":"寶貝龍","372":"甲殼龍","373":"暴飛龍","374":"鐵啞鈴","375":"金屬怪","376":"巨金怪","381":"拉帝歐斯","382":"蓋歐卡","383":"固拉多","384":"烈空坐","387":"草苗龜","388":"樹林龜","389":"土台龜","393":"波加曼","394":"波皇子","395":"帝王拿波","396":"姆克兒","397":"姆克鳥","398":"姆克鷹","406":"含羞苞","315":"毒薔薇","407":"羅絲雷朵","408":"頭蓋龍","409":"戰槌龍","198":"黑暗鴉","430":"烏鴉頭頭","443":"圓陸鯊","444":"尖牙陸鯊","445":"烈咬陸鯊","447":"利歐路","448":"路卡利歐","453":"不良蛙","454":"毒骷蛙","459":"雪笠怪","460":"暴雪王","215":"狃拉","461":"瑪狃拉","81":"小磁怪","82":"三合一磁怪","462":"自爆磁怪","111":"獨角犀牛","112":"鑽角犀獸","464":"超甲狂犀","239":"電擊怪","125":"電擊獸","466":"電擊魔獸","175":"波克比","176":"波克基古","468":"波克基斯","220":"小山豬","221":"長毛豬","473":"象牙豬","361":"雪童子","483":"帝牙盧卡","484":"帕路奇亞","485":"席多藍恩","487":"騎拉帝納","491":"達克萊伊","492":"謝米","529":"螺釘地鼠","530":"龍頭地鼠","532":"搬運小匠","533":"鐵骨土人","534":"修建老匠","554":"火紅不倒翁","555":"達摩狒狒","607":"燭光靈","608":"燈火幽靈","609":"水晶燈火靈","633":"單首龍","634":"雙首暴龍","635":"三首惡龍","636":"燃燒蟲","637":"火神蛾","639":"代拉基翁","643":"萊希拉姆","644":"捷克羅姆","645":"土地雲","646":"酋雷姆","647":"凱路迪歐","656":"呱呱泡蛙","657":"呱頭蛙","658":"甲賀忍蛙","716":"哲爾尼亞斯","717":"伊裴爾塔爾","719":"蒂安希","720":"胡帕","736":"強顎雞母蟲","737":"蟲電寶","738":"鍬農炮蟲","786":"卡璞・蝶蝶","793":"虛吾伊德","795":"費洛美螂","796":"電束木","798":"紙御劍","800":"奈克洛茲瑪","888":"蒼響","889":"藏瑪然特","890":"無極汰那","893":"薩戮德","898":"蕾冠王","905":"眷戀雲","362":"冰鬼護"}};
+
+    /* 搜尋用：該寶可夢整條進化路線上所有型態的名稱（含進化前） */
+    function evoFamilyNames(poke) {
+      const ids = EVO_DATA.species[poke.name] || [poke.dexId];
+      const out = [];
+      ids.forEach(id => [...(EVO_DATA.anc[id] || []), id].forEach(x => { if (EVO_DATA.names[x]) out.push(EVO_DATA.names[x]); }));
+      return out;
+    }
+
+    function evoNode(imgId, spriteDex, label, isCurrent) {
+      const border = isCurrent ? 'border-amber-400/70 bg-amber-500/10' : 'border-slate-700 bg-slate-900/80';
+      const txt = isCurrent ? 'text-amber-300' : 'text-slate-200';
+      return `<div class="flex w-[72px] flex-col items-center text-center">
+        <div class="flex h-[64px] w-[64px] items-center justify-center rounded-xl border ${border} p-1">
+          <img src="${getArtworkUrl(imgId)}" alt="${label.replace(/<[^>]*>/g, ' ').trim()}" loading="lazy" onerror="handleImgError(this, ${spriteDex})" class="h-14 w-14 object-contain" />
+        </div>
+        <div class="mt-1 text-[11px] font-bold leading-tight ${txt}">${label}</div>
+      </div>`;
+    }
+
+    function evoHTML(poke) {
+      const ids = EVO_DATA.species[poke.name] || [poke.dexId];
+      const arrow = '<span class="self-center pb-4 text-slate-500">→</span>';
+      let anyEvo = false;
+      const rows = ids.map((id, i) => {
+        const nodes = (EVO_DATA.anc[id] || []).map(a => evoNode(a, a, EVO_DATA.names[a], false));
+        const baseName = EVO_DATA.names[id];
+        const isPrimary = i === 0;
+        const finalSprite = isPrimary ? poke.spriteId : id;
+        const isForm = finalSprite !== id;           // 超級進化／特殊型態：先顯示基本型態
+        if (isForm) nodes.push(evoNode(id, id, baseName + '<br><span class="font-normal text-slate-400">基本型態</span>', false));
+        const finalLabel = ids.length === 1 ? poke.name : (isForm ? '超級' + baseName : baseName);
+        nodes.push(evoNode(finalSprite, id, finalLabel, true));
+        if (nodes.length > 1) anyEvo = true;
+        return nodes.length > 1
+          ? `<div class="flex flex-wrap items-start gap-1.5">${nodes.join(arrow)}</div>`
+          : '';
+      }).filter(Boolean);
+      if (!anyEvo) return '<p class="text-sm text-slate-400">沒有進化前型態，本身即為最初型態。</p>';
+      return rows.join('');
+    }
+
+    /**
+     * 開啟寶可夢詳細配招與投資建議彈窗
+     * memberIndex === -1 代表第 1 隻隊長核心，0~4 代表後續 5 隻隊員
+     */
+    window.openPokemonModal = function (rosterId, memberIndex) {
+      const roster = TYPE_ROSTERS.find(r => r.id === rosterId);
+      if (!roster) return;
+
+      const poke = memberIndex === -1 ? roster.lead : roster.members[memberIndex];
+      if (!poke) return;
+
+      // 填入彈窗資料
+      modalBadges.innerHTML = `
+        <span class="inline-flex items-center gap-1 rounded-lg border ${roster.badgeBg} px-2.5 py-1 text-xs font-bold">
+          ${roster.icon} ${roster.name}
+        </span>
+        ${getVariantBadge(poke.variant, poke.role)}
+      `;
+
+      modalImg.dataset.triedFallback = '';
+      modalImg.src = getArtworkUrl(poke.spriteId);
+      modalImg.alt = poke.name;
+      modalImg.onerror = () => window.handleImgError(modalImg, poke.dexId);
+
+      modalTypeTag.textContent = `剋制：${roster.effectiveAgainst.join('、')}系頭目`;
+      modalName.textContent = poke.name;
+      modalRoleDesc.textContent = memberIndex === -1
+        ? '建議放置於隊伍第 1 順位，開場即為全場隊友提供同屬性傷害加成'
+        : `隊伍第 ${memberIndex + 2} 順位核心輸出主力`;
+
+      modalFastMove.innerHTML = formatMoveHTML(poke.fast);
+      modalChargedMove.innerHTML = formatMoveHTML(poke.charged);
+
+      // 檢查是否包含限定招式 *
+      const hasElite = poke.fast.includes('*') || poke.charged.includes('*');
+      if (hasElite) {
+        modalEliteNotice.classList.remove('hidden');
+      } else {
+        modalEliteNotice.classList.add('hidden');
+      }
+
+      modalTip.textContent = poke.tip;
+      document.getElementById('modalEvo').innerHTML = evoHTML(poke);
+
+      detailModal.classList.remove('hidden');
+      detailModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    };
+
+    function closeModal() {
+      detailModal.classList.add('hidden');
+      detailModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    // 綁定互動事件
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      if (searchQuery.trim()) {
+        clearSearchBtn.classList.remove('hidden');
+        clearSearchBtn.classList.add('flex');
+      } else {
+        clearSearchBtn.classList.add('hidden');
+        clearSearchBtn.classList.remove('flex');
+      }
+      renderRosters();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      clearSearchBtn.classList.remove('flex');
+      renderRosters();
+    });
+
+    quickTop6Btn.addEventListener('click', () => {
+      activeFilter = activeFilter === 'top6' ? 'all' : 'top6';
+      quickTop6Btn.textContent = activeFilter === 'top6' ? '顯示全部 17 系' : '只看高泛用 Top 6';
+      renderFilterBar();
+      renderRosters();
+    });
+
+    resetAllBtn.addEventListener('click', () => {
+      activeFilter = 'all';
+      searchQuery = '';
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      quickTop6Btn.textContent = '只看高泛用 Top 6';
+      renderFilterBar();
+      renderRosters();
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+    detailModal.addEventListener('click', (e) => {
+      if (e.target === detailModal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !detailModal.classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    document.querySelectorAll('.own-filter-btn').forEach(b => b.addEventListener('click', () => {
+      ownFilter = b.dataset.own;
+      renderRosters();
+    }));
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({ owned: [...owned].sort() }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'owned.json';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+    document.getElementById('importBtn').addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile').addEventListener('change', async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        owned = new Set(Array.isArray(data) ? data : (data.owned || []));
+        persistOwned();
+        renderRosters();
+      } catch (_) { setStatus('⚠ JSON 格式錯誤', true); }
+      e.target.value = '';
+    });
+
+    // 心跳：讓本機伺服器知道頁面還開著，關閉分頁後自動結束
+    setInterval(() => { if (useServer) fetch('/api/ping', { cache: 'no-store' }).catch(() => {}); }, 5000);
+
+    // 表情符號再反相一次（淺色模式下維持原色）：把文字中的 emoji 包進 .emo
+    const EMOJI_RE = /(\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*)/gu;
+    let wrapping = false;
+    function wrapEmoji(root) {
+      if (wrapping) return;
+      wrapping = true;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+        acceptNode: n => (n.parentElement && !n.parentElement.closest('.emo, script, style, textarea') && /\p{Extended_Pictographic}/u.test(n.nodeValue))
+          ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+      });
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(n => {
+        const frag = document.createDocumentFragment();
+        n.nodeValue.split(EMOJI_RE).forEach((part, i) => {
+          if (!part) return;
+          if (i % 2 === 1) { const sp = document.createElement('span'); sp.className = 'emo'; sp.textContent = part; frag.appendChild(sp); }
+          else frag.appendChild(document.createTextNode(part));
+        });
+        n.parentNode.replaceChild(frag, n);
+      });
+      wrapping = false;
+    }
+    new MutationObserver(() => wrapEmoji(document.body)).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+    /* ===== 屬性克制表（Pokémon GO：1.6× / 0.625× / 0.39×） ===== */
+    const TYPES = ['一般','火','水','電','草','冰','格鬥','毒','地面','飛行','超能力','蟲','岩石','幽靈','龍','惡','鋼','妖精'];
+    const TYPE_COLORS = {一般:'#a8a77a',火:'#ee8130',水:'#6390f0',電:'#f7d02c',草:'#7ac74c',冰:'#96d9d6',格鬥:'#c22e28',毒:'#a33ea1',地面:'#e2bf65',飛行:'#a98ff3',超能力:'#f95587',蟲:'#a6b91a',岩石:'#b6a136',幽靈:'#735797',龍:'#6f35fc',惡:'#705746',鋼:'#b7b7ce',妖精:'#d685ad'};
+    // 攻擊屬性 → [效果絕佳, 效果不佳, 無效]
+    const TYPE_CHART = {
+      一般:[[],['岩石','鋼'],['幽靈']],
+      火:[['草','冰','蟲','鋼'],['火','水','岩石','龍'],[]],
+      水:[['火','地面','岩石'],['水','草','龍'],[]],
+      電:[['水','飛行'],['電','草','龍'],['地面']],
+      草:[['水','地面','岩石'],['火','草','毒','飛行','蟲','龍','鋼'],[]],
+      冰:[['草','地面','飛行','龍'],['火','水','冰','鋼'],[]],
+      格鬥:[['一般','冰','岩石','惡','鋼'],['毒','飛行','超能力','蟲','妖精'],['幽靈']],
+      毒:[['草','妖精'],['毒','地面','岩石','幽靈'],['鋼']],
+      地面:[['火','電','毒','岩石','鋼'],['草','蟲'],['飛行']],
+      飛行:[['草','格鬥','蟲'],['電','岩石','鋼'],[]],
+      超能力:[['格鬥','毒'],['超能力','鋼'],['惡']],
+      蟲:[['草','超能力','惡'],['火','格鬥','毒','飛行','幽靈','鋼','妖精'],[]],
+      岩石:[['火','冰','飛行','蟲'],['格鬥','地面','鋼'],[]],
+      幽靈:[['超能力','幽靈'],['惡'],['一般']],
+      龍:[['龍'],['鋼'],['妖精']],
+      惡:[['超能力','幽靈'],['格鬥','惡','妖精'],[]],
+      鋼:[['冰','岩石','妖精'],['火','水','電','鋼'],[]],
+      妖精:[['格鬥','龍','惡'],['火','毒','鋼'],[]]
+    };
+    function chipText(hex) {
+      const n = parseInt(hex.slice(1), 16);
+      const r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#0b1220' : '#ffffff';
+    }
+    function typeChip(t) {
+      const bg = TYPE_COLORS[t];
+      return `<span class="type-chip inline-block rounded px-1.5 py-0.5 text-[12px] font-bold leading-tight" style="background:${bg};color:${chipText(bg)}">${t}</span>`;
+    }
+
+    // 選取的防守屬性（對方的屬性，最多 2 個＝雙屬性）
+    let selDef = [];
+    function cellMult(atk, def) {
+      const [up, down, zero] = TYPE_CHART[atk];
+      if (up.includes(def)) return 1.6;
+      if (down.includes(def)) return 0.625;
+      if (zero.includes(def)) return 0.390625;
+      return 1;
+    }
+    function multLabel(m) { return (Math.round(m * 100) / 100).toString(); }
+    function toggleDef(def) {
+      const k = selDef.indexOf(def);
+      if (k >= 0) selDef.splice(k, 1);
+      else { selDef.push(def); if (selDef.length > 2) selDef.shift(); }
+      renderTypeChart();
+    }
+    function renderTypeChart() {
+      const hasSel = selDef.length > 0;
+      const mults = {};
+      TYPES.forEach(a => { mults[a] = selDef.reduce((m, d) => m * cellMult(a, d), 1); });
+      const best = TYPES.filter(a => mults[a] > 1.0001).sort((a, b) => mults[b] - mults[a]);
+
+      // 結果列：該用哪些屬性打
+      let result;
+      if (!hasSel) {
+        result = `<div class="text-xs text-slate-400">點選下方任一欄（對方的屬性）；雙屬性可再點第二欄，會自動算複合倍率。</div>`;
+      } else {
+        result = `<div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-300">對手</span>${selDef.map(typeChip).join('<span class="text-slate-500">+</span>')}
+          <span class="text-xs font-bold text-emerald-300">→ 用這些屬性打：</span>
+          ${best.length ? best.map(a => `<span class="inline-flex items-center gap-1 rounded-lg border border-emerald-400/60 bg-emerald-500/15 px-1.5 py-0.5">${typeChip(a)}<span class="mult-up text-[13px] font-bold">${multLabel(mults[a])}×</span></span>`).join('') : '<span class="text-xs text-slate-400">沒有效果絕佳的屬性</span>'}
+          <button type="button" id="clearDefBtn" class="ml-auto rounded-md border border-slate-700 bg-slate-800/80 px-2 py-0.5 text-[11px] text-slate-300 hover:text-white">清除選取</button>
+        </div>`;
+      }
+      document.getElementById('typeChartResult').innerHTML = result;
+
+      const head = TYPES.map(t => {
+        const sel = selDef.includes(t);
+        return `<th class="p-0.5 ${sel ? 'col-top' : ''}"><button type="button" data-def="${t}" class="def-btn rounded ${sel ? 'ring-2 ring-sky-400' : ''}">${typeChip(t)}</button></th>`;
+      }).join('') + `<th class="min-w-[54px] p-0.5 text-[10px] text-slate-400">${hasSel ? '倍率' : ''}</th>`;
+
+      const rows = TYPES.map((atk, ri) => {
+        const isBest = hasSel && mults[atk] > 1.0001;
+        const cells = TYPES.map(def => {
+          const m = cellMult(atk, def);
+          let cls = 'text-slate-500', txt = '·';
+          if (m === 1.6) { cls = 'cell-up'; txt = '1.6'; }
+          else if (m === 0.625) { cls = 'cell-down'; txt = '0.6'; }
+          else if (m < 0.5) { cls = 'cell-zero'; txt = '0.4'; }
+          const sel = selDef.includes(def);
+          const edge = sel ? ('col-sel' + (ri === TYPES.length - 1 ? ' col-bottom' : '')) : '';
+          return `<td data-def="${def}" class="def-cell h-7 min-w-[34px] cursor-pointer border border-slate-800/80 text-center text-[13px] ${cls} ${edge}">${txt}</td>`;
+        }).join('');
+        const rowCls = isBest ? 'bg-emerald-500/10' : (hasSel ? 'opacity-60' : '');
+        const mTxt = hasSel
+          ? `<td class="text-center text-[13px] font-bold ${mults[atk] > 1.0001 ? 'mult-up' : (mults[atk] < 0.999 ? 'mult-down' : 'mult-even')}">${isBest ? '★ ' : ''}${multLabel(mults[atk])}×</td>`
+          : '<td></td>';
+        return `<tr class="${rowCls}"><th class="sticky left-0 z-10 bg-[#0f1623] p-0.5 pr-1.5 text-left ${isBest ? 'outline outline-2 outline-emerald-400/70' : ''}">${typeChip(atk)}</th>${cells}${mTxt}</tr>`;
+      }).join('');
+
+      document.getElementById('typeChartBody').innerHTML =
+        `<table class="w-full border-collapse"><thead><tr><th class="sticky left-0 z-10 bg-[#0f1623] p-1 text-left text-[10px] text-slate-400">我方↓ 對手→</th>${head}</tr></thead><tbody>${rows}</tbody></table>`;
+
+      document.querySelectorAll('#typeChartBody [data-def]').forEach(el => el.addEventListener('click', () => toggleDef(el.dataset.def)));
+      const clr = document.getElementById('clearDefBtn');
+      if (clr) clr.addEventListener('click', () => { selDef = []; renderTypeChart(); });
+    }
+    const typeModal = document.getElementById('typeModal');
+    function openTypeChart() {
+      if (!document.getElementById('typeChartBody').innerHTML) renderTypeChart();
+      typeModal.classList.remove('hidden'); typeModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeTypeChart() {
+      typeModal.classList.add('hidden'); typeModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('typeChartBtn').addEventListener('click', openTypeChart);
+    document.getElementById('closeTypeBtn').addEventListener('click', closeTypeChart);
+    typeModal.addEventListener('click', e => { if (e.target === typeModal) closeTypeChart(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !typeModal.classList.contains('hidden')) closeTypeChart(); });
+
+    // 黑白（深色／淺色）切換
+    const themeBtn = document.getElementById('themeBtn');
+    function syncThemeBtn() {
+      themeBtn.textContent = document.documentElement.classList.contains('light') ? '☀️ 淺色' : '🌙 深色';
+    }
+    themeBtn.addEventListener('click', () => {
+      const light = document.documentElement.classList.toggle('light');
+      try { localStorage.setItem('pogo-theme', light ? 'light' : 'dark'); } catch (_) {}
+      syncThemeBtn();
+    });
+    syncThemeBtn();
+    wrapEmoji(document.body);
+
+    // 初始化畫面
+    renderFilterBar();
+    loadOwned().then(renderRosters);
+    renderRosters();
+  </script>
+</body>
+</html>
