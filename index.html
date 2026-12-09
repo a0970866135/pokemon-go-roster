@@ -155,6 +155,7 @@
           </div>
           <input
             id="searchInput"
+            autocomplete="off"
             type="text"
             placeholder="搜尋寶可夢、進化前、招式或弱點"
             class="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 py-2.5 pl-10 pr-9 text-sm text-white placeholder-slate-400 transition focus:border-sky-500 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
@@ -2444,9 +2445,9 @@
       <h3 class="mb-3 text-base font-extrabold">☁️ GitHub 雲端同步</h3>
       <p class="mb-3 text-xs text-slate-400">已擁有清單會存成 repo 裡的 owned.json。Token 只存在這個瀏覽器，請用「只限該 repo、Contents 讀寫」的細粒度 token。</p>
       <label class="mb-1 block text-xs text-slate-400">資料 repo（擁有者/名稱）</label>
-      <input id="ghRepo" class="mb-3 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5" placeholder="擁有者/repo 名稱" />
+      <input id="ghRepo" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore class="mb-3 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5" placeholder="擁有者/repo 名稱" />
       <label class="mb-1 block text-xs text-slate-400">Token</label>
-      <input id="ghToken" type="password" autocomplete="off" class="mb-4 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5" placeholder="github_pat_…" />
+      <input id="ghToken" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore style="-webkit-text-security:disc" class="mb-4 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5" placeholder="github_pat_…" />
       <div class="flex flex-wrap justify-end gap-2">
         <button id="ghOff" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300">停用</button>
         <button id="ghCancel" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300">取消</button>
