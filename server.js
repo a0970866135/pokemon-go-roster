@@ -55,6 +55,11 @@ const server = http.createServer((req, res) => {
     res.end(fs.readFileSync(path.join(DIR, 'index.html')));
     return;
   }
+  if (url === '/max.html') {
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.end(fs.readFileSync(path.join(DIR, 'max.html')));
+    return;
+  }
   res.statusCode = 404; res.end('not found');
 });
 

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>極巨對戰 各屬性強勢榜</title>
+<script>try { if (localStorage.getItem('pogo-theme') === 'light') document.documentElement.classList.add('light'); } catch (_) {}</script>
+<style>
+  :root{--bg:#0b1220;--panel:#111a2e;--line:#243049;--text:#e5e9f2;--sub:#93a0b8;--bar:#1b2740}
+  html.light{--bg:#f3f5fa;--panel:#ffffff;--line:#d5dbe8;--text:#16203a;--sub:#566178;--bar:#e6eaf3}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 "Microsoft JhengHei",system-ui,sans-serif}
+  header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  h1{font-size:18px;margin:0 8px 0 0}
+  a.btn,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px 10px;cursor:pointer;text-decoration:none}
+  button:hover,a.btn:hover{border-color:var(--sub)}
+  button.on{outline:2px solid #60a5fa}
+  .chip{border:0;font-weight:700;padding:3px 10px}
+  .note{color:var(--sub);font-size:12px;margin:8px 16px 0}
+  main{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px;padding:14px 16px 40px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .card h2{margin:0;padding:8px 12px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+  .item{display:grid;grid-template-columns:52px 1fr 40px;gap:2px 8px;padding:7px 12px;border-top:1px solid var(--line);align-items:center}
+  .item.first{background:color-mix(in srgb,var(--c) 12%,transparent)}
+  .tier{font-weight:800;border-radius:6px;font-size:11px;padding:0 6px;margin-right:6px;color:#fff}
+  .pic{grid-row:1 / 4;width:52px;height:52px;object-fit:contain}
+  .name b{font-weight:700}
+  .tag{font-size:11px;border-radius:5px;padding:0 5px;margin-left:5px;font-weight:700}
+  .tag.g{background:#f59e0b;color:#1a1200}.tag.s{background:#a855f7;color:#fff}
+  .fast{color:var(--sub);font-size:11px;grid-column:2}
+  .bar{grid-column:2 / 4}
+  .dmg{text-align:right;font-weight:800}
+  .bar{grid-column:2 / 4;height:5px;border-radius:3px;background:var(--bar);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--c)}
+  .empty{padding:30px;text-align:center;color:var(--sub);grid-column:1/-1}
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <h1>🌀 極巨對戰・各屬性強勢榜</h1>
+    <a class="btn" href="index.html">← 回陣容圖鑑</a>
+    <button id="themeBtn" type="button">🌓 深淺色</button>
+    <input id="q" type="search" placeholder="搜尋寶可夢…" style="background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 10px" />
+    <button id="gOnly" type="button">只看超極巨化</button>
+  </div>
+  <div class="row" id="chips" style="margin-top:8px"></div>
+</header>
+<p class="note">依「Lv40、單次 Lv3 極巨招式傷害」排名（資料：Pokémon GO Hub，2026-12-09 擷取，每屬性取前 6）。<span class="tag g">超極巨</span> 為超極巨化專屬招式；<span class="tag s">特殊</span> 為傳說專屬。只比攻擊力，坦克與補師另算。</p>
+<main id="grid"></main>
+<script>
+const C={一般:'#a8a77a',火:'#ee8130',水:'#6390f0',電:'#f7d02c',草:'#7ac74c',冰:'#96d9d6',格鬥:'#c22e28',毒:'#a33ea1',地面:'#e2bf65',飛行:'#a98ff3',超能力:'#f95587',蟲:'#a6b91a',岩石:'#b6a136',幽靈:'#735797',龍:'#6f35fc',惡:'#705746',鋼:'#b7b7ce',妖精:'#d685ad'};
+const TC={SS:'#dc2626',S:'#ea580c',A:'#ca8a04',B:'#16a34a',C:'#0891b2',D:'#64748b',E:'#64748b'};
+// [階級, 寶可夢, 種類(G超極巨/S特殊/空), 小招式, 傷害]
+const D={
+一般:[['SS','卡比獸','G','Lick',244],['S','達摩狒狒','','Tackle',214],['S','淚眼蜥','','Pound',213],['A','轟擂金剛猩','','Scratch',196],['A','鳳王','','Hidden Power',196],['A','閃焰王牌','','Tackle',195]],
+火:[['SS','閃焰王牌','G','Tackle',300],['S','噴火龍','G','Dragon Breath',283],['A','達摩狒狒','','Fire Fang',257],['B','火焰鳥','','Fire Spin',246],['B','火伊布','','Ember',241],['C','鳳王','','Incinerate',235]],
+水:[['SS','淚眼蜥','G','Pound',329],['S','巨鉗蟹','G','Metal Claw',303],['A','淚眼蜥','','Water Gun',256],['A','武道熊師（連擊流）','','Waterfall',249],['B','巨鉗蟹','','Bubble',236],['B','暴鯉龍','','Waterfall',233]],
+電:[['SS','顫弦蠑螈','G','Spark',284],['S','閃電鳥','','Thunder Shock',248],['S','電擊魔獸','','Thunder Shock',244],['S','雷公','','Thunder Shock',237],['A','雷伊布','','Thunder Shock',228],['A','顫弦蠑螈（高調/低調）','','Spark',221]],
+草:[['SS','轟擂金剛猩','G','Scratch',302],['S','妙蛙花','G','Vine Whip',253],['A','轟擂金剛猩','','Razor Leaf',235],['B','甜冷美后','','Razor Leaf',219],['B','葉伊布','','Bullet Seed',213],['C','妙蛙花','','Vine Whip',197]],
+冰:[['SS','瑪狃拉','','Ice Shard',238],['SS','冰伊布','','Frost Breath',234],['S','拉普拉斯','G','Psywave',214],['A','急凍鳥','','Frost Breath',191],['A','多多冰','','Frost Breath',190],['A','狃拉','','Ice Shard',189]],
+格鬥:[['SS','怪力','G','Bullet Punch',296],['S','武道熊師（連擊流）','','Counter',249],['S','武道熊師（一擊流）','','Counter',249],['A','艾路雷朵','','Low Kick',233],['A','怪力','','Counter',230],['A','沙瓦郎','','Low Kick',221]],
+毒:[['S','破破袋','G','Infestation',233],['A','顫弦蠑螈（高調）','','Acid',221],['A','顫弦蠑螈（低調）','','Acid',221]],
+地面:[['SS','龍頭地鼠','','Mud Shot',249],['SS','超甲狂犀','','Mud-Slap',237],['S','鑽角犀獸','','Mud-Slap',219],['A','沙漠蜻蜓','','Mud Shot',203],['A','巨鉗蟹','','Mud Shot',196],['B','龐岩怪','','Mud-Slap',186]],
+飛行:[['SS','火焰鳥','','Wing Attack',246],['S','高傲雉雞','','Air Slash',223],['S','噴火龍','','Air Slash',220],['A','鋼鎧鴉','','Air Slash',165],['A','心蝙蝠','','Air Slash',163],['B','貓頭夜鷹','','Wing Attack',148]],
+超能力:[['SS','胡地','','Psycho Cut',264],['SS','亞克諾姆','','Extrasensory',263],['SS','拉帝歐斯','','Zen Headbutt',261],['SS','太陽伊布','','Zen Headbutt',255],['SS','巨金怪','','Zen Headbutt',251],['S','艾路雷朵／布莉姆溫／沙奈朵','','Psycho Cut 等',233]],
+蟲:[['SS','焚焰蚣','','Bug Bite',217],['SS','巴大蝶','G','Bug Bite',216],['S','巨金怪','','Fury Cutter',209],['A','鐮刀盔','','Fury Cutter',181],['B','巴大蝶','','Bug Bite',168],['C','破破袋','','Infestation',151]],
+岩石:[['SS','超甲狂犀','','Smack Down',237],['S','龐岩怪','','Smack Down',223],['A','多刺菊石獸','','Rock Throw',205],['B','雷吉洛克','','Rock Throw',179],['B','地幔岩','','Smack Down',175],['C','吼鯨王','','Rollout',146]],
+幽靈:[['SS','耿鬼','G','Lick',328],['S','耿鬼','','Lick',255],['A','鬼斯通','','Lick',220],['B','巨金怪','','Shadow Claw',209],['C','鬼斯','','Lick',186],['D','阿羅拉穿山王','','Shadow Claw',148]],
+龍:[['SS','無極汰那','S','Dragon Tail',348],['S','鋁鋼龍','G','Metal Claw',302],['A','帕路奇亞','','Dragon Breath',272],['A','帝牙盧卡','','Dragon Breath',268],['A','拉帝歐斯','','Dragon Breath',261],['B','三首惡龍','','Dragon Breath',250]],
+惡:[['SS','長毛巨魔','G','Bite',287],['S','三首惡龍','','Bite',250],['S','武道熊師（一擊流）','','Sucker Punch',249],['S','瑪狃拉','','Feint Attack',238],['A','耿鬼','','Sucker Punch',213],['B','暴鯉龍','','Bite',194]],
+鋼:[['SS','蒼響（王者之劍）','S','Metal Claw',320],['S','美錄梅塔','G','Thunder Shock',286],['A','帝牙盧卡','','Metal Claw',268],['B','巨金怪','','Bullet Punch',251],['B','龍頭地鼠','','Metal Claw',249],['B','藏瑪然特（王者之盾）','S','Metal Claw',245]],
+妖精:[['SS','沙奈朵','','Charm',233],['SS','布莉姆溫','','Charm',233],['S','仙子伊布','','Fairy Wind',201],['A','艾路雷朵','','Charm',194],['B','拉帝亞斯','','Charm',187],['B','甜冷美后','','Charm',183]]
+};
+const DEX={卡比獸:143,達摩狒狒:555,淚眼蜥:818,轟擂金剛猩:812,鳳王:250,閃焰王牌:815,噴火龍:6,火焰鳥:146,火伊布:136,巨鉗蟹:99,武道熊師:892,暴鯉龍:130,顫弦蠑螈:849,閃電鳥:145,電擊魔獸:466,雷公:243,雷伊布:135,妙蛙花:3,甜冷美后:763,葉伊布:470,瑪狃拉:461,冰伊布:471,拉普拉斯:131,急凍鳥:144,多多冰:615,狃拉:215,怪力:68,艾路雷朵:475,沙瓦郎:106,破破袋:569,龍頭地鼠:530,超甲狂犀:464,鑽角犀獸:112,沙漠蜻蜓:330,龐岩怪:526,高傲雉雞:521,鋼鎧鴉:823,心蝙蝠:528,貓頭夜鷹:164,胡地:65,亞克諾姆:482,拉帝歐斯:381,太陽伊布:196,巨金怪:376,布莉姆溫:858,沙奈朵:282,焚焰蚣:851,巴大蝶:12,鐮刀盔:141,多刺菊石獸:139,雷吉洛克:377,地幔岩:525,吼鯨王:321,耿鬼:94,鬼斯通:93,鬼斯:92,阿羅拉穿山王:10104,無極汰那:890,鋁鋼龍:884,帕路奇亞:484,帝牙盧卡:483,三首惡龍:635,長毛巨魔:861,蒼響:10188,美錄梅塔:809,藏瑪然特:10189,仙子伊布:700,拉帝亞斯:380};
+const dexOf=n=>{const k=Object.keys(DEX).find(k=>n.startsWith(k));return k?DEX[k]:0};
+const IMG='https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/';
+let sel=null,gOnly=false,q='';
+const $=id=>document.getElementById(id);
+function render(){
+  const g=$('grid');g.innerHTML='';let n=0;
+  for(const t of Object.keys(D)){
+    if(sel&&sel!==t)continue;
+    const rows=D[t].filter(r=>(!gOnly||r[2]==='G')&&(!q||r[1].includes(q)));
+    if(!rows.length)continue;n++;
+    const c=C[t],max=Math.max(...D[t].map(r=>r[4]));
+    const d=document.createElement('section');d.className='card';d.style.setProperty('--c',c);
+    const fg=parseInt(c.slice(1,3),16)*.299+parseInt(c.slice(3,5),16)*.587+parseInt(c.slice(5,7),16)*.114>150?'#0b1220':'#fff';
+    d.innerHTML=`<h2 style="background:${c};color:${fg}"><span>${t}系</span><span style="font-size:12px;opacity:.85">第 1 名 ${max}</span></h2>`+
+      rows.map((r,i)=>`<div class="item ${i===0&&!gOnly&&!q?'first':''}"><img class="pic" loading="lazy" src="${IMG}${dexOf(r[1])}.png" alt="${r[1]}" onerror="this.style.visibility='hidden'" /><span class="name"><span class="tier" style="background:${TC[r[0]]}">${r[0]}</span><b>${r[1]}</b>${r[2]==='G'?'<span class="tag g">超極巨</span>':r[2]==='S'?'<span class="tag s">特殊</span>':''}</span><span class="dmg">${r[4]}</span><span class="fast">${r[3]}</span><span class="bar"><i style="width:${r[4]/350*100}%"></i></span></div>`).join('');
+    g.appendChild(d);
+  }
+  if(!n)g.innerHTML='<div class="empty">沒有符合的結果</div>';
+  document.querySelectorAll('#chips .chip').forEach(b=>b.classList.toggle('on',(b.dataset.t||null)===sel));
+}
+$('chips').innerHTML=`<button class="chip" data-t="" style="background:var(--panel)">全部</button>`+Object.keys(D).map(t=>{const c=C[t],l=parseInt(c.slice(1,3),16)*.299+parseInt(c.slice(3,5),16)*.587+parseInt(c.slice(5,7),16)*.114;return `<button class="chip" data-t="${t}" style="background:${c};color:${l>150?'#0b1220':'#fff'}">${t}</button>`}).join('');
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;sel=b.dataset.t||null;render();};
+$('q').oninput=e=>{q=e.target.value.trim();render();};
+$('gOnly').onclick=e=>{gOnly=!gOnly;e.target.classList.toggle('on',gOnly);render();};
+$('themeBtn').onclick=()=>{const l=document.documentElement.classList.toggle('light');try{localStorage.setItem('pogo-theme',l?'light':'dark')}catch(_){}};
+// 心跳：避免從主頁切過來時本機伺服器因沒人 ping 而自動關閉
+if(location.protocol.startsWith('http'))setInterval(()=>fetch('/api/ping',{cache:'no-store'}).catch(()=>{}),5000);
+render();
+</script>
+</body>
+</html>

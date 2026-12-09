@@ -178,6 +178,8 @@
         <span id="saveStatus" class="text-slate-500"></span>
         <button id="themeBtn" type="button" class="ml-auto rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="切換黑白版本">🌙 深色</button>
         <button id="typeChartBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="開啟屬性克制表">⚔️ 屬性克制表</button>
+        <a href="max.html" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="極巨對戰各屬性強勢榜">🌀 極巨榜</a>
+        <button id="cloudBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="用 GitHub 同步已擁有清單">☁️ 雲端同步</button>
         <button id="exportBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-slate-300 hover:text-white">匯出 JSON</button>
         <button id="importBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-slate-300 hover:text-white">匯入 JSON</button>
         <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
@@ -1651,11 +1653,11 @@
         setStatus('已連接 owned.json');
       } catch (e) {
         try { owned = new Set(JSON.parse(localStorage.getItem(LS_KEY) || '[]')); } catch (_) {}
-        setStatus('⚠ 未連接本機伺服器，僅存於瀏覽器暫存', true);
+        if (!ghCfg) setStatus('⚠ 未連接本機伺服器，僅存於瀏覽器暫存（可按「☁️ 雲端同步」）', true);
       }
     }
 
-    function persistOwned() {
+    function saveLocal() {
       const list = [...owned].sort();
       try { localStorage.setItem(LS_KEY, JSON.stringify(list)); } catch (_) {}
       if (!useServer) return;
@@ -1668,9 +1670,61 @@
             body: JSON.stringify({ owned: list })
           });
           if (!r.ok) throw new Error();
-          setStatus('已儲存 ' + new Date().toLocaleTimeString());
+          if (!ghCfg) setStatus('已儲存 ' + new Date().toLocaleTimeString());
         } catch (e) { setStatus('⚠ 儲存失敗', true); }
       }, 150);
+    }
+
+    function persistOwned() { saveLocal(); ghSchedule(); }
+
+    /* ===== GitHub 雲端同步：把 owned.json 存在（私有）repo，手機與電腦共用。
+       以「上次同步結果」為基準做三方合併，兩邊各自勾選/取消都不會互相覆蓋 ===== */
+    const GH_KEY = 'pogo-gh-v1', BASE_KEY = 'pogo-sync-base';
+    let ghCfg = null;
+    try { ghCfg = JSON.parse(localStorage.getItem(GH_KEY) || 'null'); } catch (_) {}
+    let ghTimer = null, ghBusy = false, ghAgain = false;
+    const b64enc = (t) => btoa(unescape(encodeURIComponent(t)));
+    const b64dec = (t) => decodeURIComponent(escape(atob(t.replace(/\n/g, ''))));
+    const ghUrl = () => `https://api.github.com/repos/${ghCfg.repo}/contents/${ghCfg.path || 'owned.json'}`;
+    const ghHeaders = () => ({ 'Authorization': 'Bearer ' + ghCfg.token, 'Accept': 'application/vnd.github+json' });
+    function ghSchedule() { if (!ghCfg) return; clearTimeout(ghTimer); setStatus('☁️ 等待同步…'); ghTimer = setTimeout(ghSync, 800); }
+
+    async function ghSync() {
+      if (!ghCfg) return;
+      if (ghBusy) { ghAgain = true; return; }
+      ghBusy = true;
+      try {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const r = await fetch(ghUrl(), { headers: ghHeaders(), cache: 'no-store' });
+          let remote = [], sha = null;
+          if (r.status === 404) { /* 尚無檔案，稍後建立 */ }
+          else if (r.status === 401 || r.status === 403) throw new Error('token 無效或權限不足');
+          else if (!r.ok) throw new Error('GitHub ' + r.status);
+          else { const j = await r.json(); sha = j.sha; remote = JSON.parse(b64dec(j.content)).owned || []; }
+          let base = [];
+          try { base = JSON.parse(localStorage.getItem(BASE_KEY) || '[]'); } catch (_) {}
+          const baseSet = new Set(base), merged = new Set(remote);
+          owned.forEach(n => { if (!baseSet.has(n)) merged.add(n); });
+          baseSet.forEach(n => { if (!owned.has(n)) merged.delete(n); });
+          const mergedList = [...merged].sort();
+          const sameAsRemote = mergedList.join('\n') === [...new Set(remote)].sort().join('\n');
+          const sameAsLocal = mergedList.join('\n') === [...owned].sort().join('\n');
+          if (!sameAsLocal) { owned = merged; saveLocal(); renderRosters(); }
+          if (!sameAsRemote) {
+            const put = await fetch(ghUrl(), {
+              method: 'PUT', headers: ghHeaders(),
+              body: JSON.stringify({ message: 'sync owned ' + new Date().toISOString(), content: b64enc(JSON.stringify({ owned: mergedList }, null, 2) + '\n'), ...(sha ? { sha } : {}) })
+            });
+            if (put.status === 409 || put.status === 422) continue; // 他處剛更新，重新合併
+            if (!put.ok) throw new Error('寫入失敗 ' + put.status);
+          }
+          try { localStorage.setItem(BASE_KEY, JSON.stringify(mergedList)); } catch (_) {}
+          setStatus('☁️ 已同步 ' + new Date().toLocaleTimeString());
+          break;
+        }
+      } catch (e) { setStatus('⚠ 雲端同步失敗：' + e.message, true); }
+      ghBusy = false;
+      if (ghAgain) { ghAgain = false; ghSchedule(); }
     }
 
     function allPokeNames() {
@@ -2351,8 +2405,47 @@
 
     // 初始化畫面
     renderFilterBar();
-    loadOwned().then(renderRosters);
+
+    window.addEventListener('DOMContentLoaded', function () {
+      const m = document.getElementById('cloudModal');
+      const close = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
+      document.getElementById('cloudBtn').addEventListener('click', () => {
+        document.getElementById('ghRepo').value = (ghCfg && ghCfg.repo) || 'a0970866135/pokemon-go-data';
+        document.getElementById('ghToken').value = (ghCfg && ghCfg.token) || '';
+        m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('ghCancel').addEventListener('click', close);
+      document.getElementById('ghOff').addEventListener('click', () => {
+        ghCfg = null; try { localStorage.removeItem(GH_KEY); localStorage.removeItem(BASE_KEY); } catch (_) {}
+        setStatus('已停用雲端同步'); close();
+      });
+      document.getElementById('ghSave').addEventListener('click', () => {
+        const repo = document.getElementById('ghRepo').value.trim(), token = document.getElementById('ghToken').value.trim();
+        if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token) { alert('請填入正確的 repo 與 token'); return; }
+        ghCfg = { repo, token, path: 'owned.json' };
+        try { localStorage.setItem(GH_KEY, JSON.stringify(ghCfg)); } catch (_) {}
+        close(); ghSync();
+      });
+    });
+    loadOwned().then(() => { renderRosters(); ghSync(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) ghSync(); });
     renderRosters();
   </script>
+
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 text-sm text-slate-200">
+      <h3 class="mb-3 text-base font-extrabold">☁️ GitHub 雲端同步</h3>
+      <p class="mb-3 text-xs text-slate-400">已擁有清單會存成 repo 裡的 owned.json。Token 只存在這個瀏覽器，請用「只限該 repo、Contents 讀寫」的細粒度 token。</p>
+      <label class="mb-1 block text-xs text-slate-400">資料 repo（擁有者/名稱）</label>
+      <input id="ghRepo" class="mb-3 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5" placeholder="a0970866135/pokemon-go-data" />
+      <label class="mb-1 block text-xs text-slate-400">Token</label>
+      <input id="ghToken" type="password" autocomplete="off" class="mb-4 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5" placeholder="github_pat_…" />
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="ghOff" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300">停用</button>
+        <button id="ghCancel" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300">取消</button>
+        <button id="ghSave" type="button" class="rounded-lg bg-emerald-500 px-3 py-1.5 font-extrabold text-slate-950">儲存並同步</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
