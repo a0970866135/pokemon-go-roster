@@ -2417,7 +2417,7 @@
       const m = document.getElementById('cloudModal');
       const close = () => { m.classList.add('hidden'); m.classList.remove('flex'); };
       document.getElementById('cloudBtn').addEventListener('click', () => {
-        document.getElementById('ghRepo').value = (ghCfg && ghCfg.repo) || 'a0970866135/pokemon-go-data';
+        document.getElementById('ghRepo').value = (ghCfg && ghCfg.repo) || '';
         document.getElementById('ghToken').value = (ghCfg && ghCfg.token) || '';
         m.classList.remove('hidden'); m.classList.add('flex');
       });
@@ -2444,7 +2444,7 @@
       <h3 class="mb-3 text-base font-extrabold">☁️ GitHub 雲端同步</h3>
       <p class="mb-3 text-xs text-slate-400">已擁有清單會存成 repo 裡的 owned.json。Token 只存在這個瀏覽器，請用「只限該 repo、Contents 讀寫」的細粒度 token。</p>
       <label class="mb-1 block text-xs text-slate-400">資料 repo（擁有者/名稱）</label>
-      <input id="ghRepo" class="mb-3 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5" placeholder="a0970866135/pokemon-go-data" />
+      <input id="ghRepo" class="mb-3 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5" placeholder="擁有者/repo 名稱" />
       <label class="mb-1 block text-xs text-slate-400">Token</label>
       <input id="ghToken" type="password" autocomplete="off" class="mb-4 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5" placeholder="github_pat_…" />
       <div class="flex flex-wrap justify-end gap-2">
