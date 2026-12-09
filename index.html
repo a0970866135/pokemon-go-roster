@@ -91,7 +91,7 @@
     .col-top { box-shadow: inset 0 3px 0 #38bdf8; }
     .def-btn { cursor: pointer; }
     /* 視窗夠高才固定頂部，避免擋住內容 */
-    @media (min-height: 780px) { #topHeader { position: sticky; } }
+    @media (min-height: 780px) and (min-width: 1024px) { #topHeader { position: sticky; } }
     /* 已擁有勾選 */
     .own-toggle {
       display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
