@@ -92,6 +92,13 @@
     .def-btn { cursor: pointer; }
     /* 視窗夠高才固定頂部，避免擋住內容 */
     @media (min-height: 780px) and (min-width: 1024px) { #topHeader { position: sticky; } }
+    /* 手機：屬性標籤與功能按鈕改成單列左右滑動，讓出下方內容空間 */
+    @media (max-width: 767px) {
+      #filterBar, #statusRow { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-right: -1rem; padding-right: 1rem; }
+      #filterBar::-webkit-scrollbar, #statusRow::-webkit-scrollbar { display: none; }
+      #filterBar > *, #statusRow > * { flex-shrink: 0; white-space: nowrap; }
+      #statusRow #themeBtn { margin-left: 0; }
+    }
     /* 已擁有勾選 */
     .own-toggle {
       display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
@@ -166,7 +173,7 @@
       </div>
 
       <!-- 擁有進度與狀態 -->
-      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-xs" id="statusRow">
         <span class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-bold text-emerald-300">
           ✅ 已擁有 <span id="ownedCount">0</span> / <span id="ownedTotal">0</span>
         </span>
