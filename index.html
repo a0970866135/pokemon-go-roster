@@ -183,6 +183,10 @@
           <button type="button" data-own="owned" class="own-filter-btn px-2.5 py-1">已擁有</button>
           <button type="button" data-own="missing" class="own-filter-btn px-2.5 py-1">未擁有</button>
         </div>
+        <div class="inline-flex overflow-hidden rounded-lg border border-slate-700" id="kindFilterBar">
+          <button type="button" data-kind="noLegend" class="kind-btn px-2.5 py-1" title="隱藏神獸（傳說、幻之寶可夢與其超級／原始形態）">非神獸</button>
+          <button type="button" data-kind="noShadow" class="kind-btn px-2.5 py-1" title="隱藏暗影寶可夢">非暗影</button>
+        </div>
         <span id="saveStatus" class="text-slate-500"></span>
         <button id="themeBtn" type="button" class="ml-auto rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="切換黑白版本">🌙 深色</button>
         <button id="typeChartBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="開啟屬性克制表">⚔️ 屬性克制表</button>
@@ -1637,6 +1641,10 @@
     let activeFilter = 'all'; // 'all' | 'top6' | 個別屬性 id
     let searchQuery = '';
     let ownFilter = 'all'; // 'all' | 'owned' | 'missing'
+    const kindOff = { noLegend: false, noShadow: false };
+    // 神獸（傳說／幻之）圖鑑編號，含其超級、原始、暗影形態
+    const LEGEND_DEX = new Set([150, 243, 146, 381, 382, 383, 384, 483, 484, 485, 487, 491, 492, 639, 643, 644, 645, 646, 647, 716, 717, 719, 720, 786, 793, 795, 796, 798, 800, 888, 889, 890, 893, 898, 905]);
+    const kindPass = p => !((kindOff.noLegend && LEGEND_DEX.has(p.dexId)) || (kindOff.noShadow && p.variant === 'shadow'));
 
     /* ===== 擁有狀態：以寶可夢名稱為鍵，存入本地 owned.json（透過本機伺服器），
        若直接以檔案開啟（無伺服器）則退回瀏覽器 localStorage ===== */
@@ -1745,6 +1753,10 @@
       const names = allPokeNames();
       document.getElementById('ownedTotal').textContent = names.size;
       document.getElementById('ownedCount').textContent = [...names].filter(n => owned.has(n)).length;
+      document.querySelectorAll('.kind-btn').forEach(b => {
+        const on = kindOff[b.dataset.kind];
+        b.className = 'kind-btn px-2.5 py-1 ' + (on ? 'bg-sky-500 text-slate-950 font-extrabold' : 'bg-slate-900/90 text-slate-300');
+      });
       document.querySelectorAll('.own-filter-btn').forEach(b => {
         const on = b.dataset.own === ownFilter;
         b.className = 'own-filter-btn px-2.5 py-1 ' + (on ? 'bg-emerald-500 text-slate-950 font-extrabold' : 'bg-slate-900/90 text-slate-300');
@@ -1889,6 +1901,9 @@
     /**
      * 渲染所有符合篩選與搜尋條件的屬性陣容區塊
      */
+    function ownPassFn(p) {
+      return kindPass(p) && (ownFilter === 'all' || (ownFilter === 'owned' ? owned.has(p.name) : !owned.has(p.name)));
+    }
     function renderRosters() {
       const q = searchQuery.trim().toLowerCase();
 
@@ -1898,8 +1913,8 @@
         if (activeFilter !== 'all' && activeFilter !== 'top6' && roster.id !== activeFilter) return false;
 
         // 1.5 擁有狀態篩選：整組都不符合就隱藏
-        if (ownFilter !== 'all') {
-          const hit = [roster.lead, ...roster.members].some(p => ownFilter === 'owned' ? owned.has(p.name) : !owned.has(p.name));
+        if (ownFilter !== 'all' || kindOff.noLegend || kindOff.noShadow) {
+          const hit = [roster.lead, ...roster.members].some(p => ownPassFn(p));
           if (!hit) return false;
         }
 
@@ -1919,7 +1934,7 @@
         return matchType || matchEffective || matchPoke;
       });
 
-      const ownPass = p => ownFilter === 'all' || (ownFilter === 'owned' ? owned.has(p.name) : !owned.has(p.name));
+      const ownPass = ownPassFn;
       updateOwnedStats();
 
       // 更新統計摘要
@@ -2230,6 +2245,11 @@
 
     document.querySelectorAll('.own-filter-btn').forEach(b => b.addEventListener('click', () => {
       ownFilter = b.dataset.own;
+      renderRosters();
+    }));
+
+    document.querySelectorAll('.kind-btn').forEach(b => b.addEventListener('click', () => {
+      kindOff[b.dataset.kind] = !kindOff[b.dataset.kind];
       renderRosters();
     }));
 
