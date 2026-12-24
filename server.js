@@ -60,6 +60,11 @@ const server = http.createServer((req, res) => {
     res.end(fs.readFileSync(path.join(DIR, 'max.html')));
     return;
   }
+  if (['/now.js', '/now-data.js', '/max-data.js'].includes(url)) {
+    res.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+    res.end(fs.readFileSync(path.join(DIR, url.slice(1))));
+    return;
+  }
   res.statusCode = 404; res.end('not found');
 });
 

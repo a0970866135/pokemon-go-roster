@@ -113,9 +113,15 @@
     .poke-card.owned img { filter: none; }
     .poke-card.missing img { filter: grayscale(.85) brightness(.7); opacity: .75; }
     #saveStatus.err { color: #f87171; }
+    /* 分頁：近期要抓（view-now）／陣容圖鑑（view-dex） */
+    .view-now .dex-only, .view-dex .now-only { display: none !important; }
+    .view-tab { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; padding: 8px 14px; border-bottom: 3px solid transparent; color: #94a3b8; font-size: 14px; font-weight: 700; }
+    .view-tab:hover { color: #f1f5f9; }
+    .view-tab[aria-current] { color: #f1f5f9; border-bottom-color: #38bdf8; }
+    .now-card .own-toggle { flex-shrink: 0; }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-sky-500 selection:text-white">
+<body class="view-now min-h-screen antialiased selection:bg-sky-500 selection:text-white">
 
   <!-- 頂部導覽列 -->
   <header id="topHeader" class="top-0 z-40 border-b border-slate-800/80 bg-[#080c14]/90 backdrop-blur-md">
@@ -147,7 +153,7 @@
         </div>
 
         <!-- 即時搜尋框 -->
-        <div class="relative w-full lg:w-96">
+        <div class="dex-only relative w-full lg:w-96">
           <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
             <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
@@ -173,17 +179,24 @@
         </div>
       </div>
 
+      <!-- 分頁 -->
+      <nav class="no-scrollbar mt-3 flex overflow-x-auto border-b border-slate-800" aria-label="主要頁面">
+        <a href="#now" data-view="now" class="view-tab">🎯 近期要抓</a>
+        <a href="#dex" data-view="dex" class="view-tab">📖 陣容圖鑑</a>
+        <a href="max.html" class="view-tab">🌀 極巨榜</a>
+      </nav>
+
       <!-- 擁有進度與狀態 -->
       <div class="mt-3 flex flex-wrap items-center gap-2 text-xs" id="statusRow">
         <span class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-1 font-bold text-emerald-300">
           ✅ 已擁有 <span id="ownedCount">0</span> / <span id="ownedTotal">0</span>
         </span>
-        <div class="inline-flex overflow-hidden rounded-lg border border-slate-700" id="ownFilterBar">
+        <div class="dex-only inline-flex overflow-hidden rounded-lg border border-slate-700" id="ownFilterBar">
           <button type="button" data-own="all" class="own-filter-btn px-2.5 py-1">全部</button>
           <button type="button" data-own="owned" class="own-filter-btn px-2.5 py-1">已擁有</button>
           <button type="button" data-own="missing" class="own-filter-btn px-2.5 py-1">未擁有</button>
         </div>
-        <div class="inline-flex overflow-hidden rounded-lg border border-slate-700" id="kindFilterBar">
+        <div class="dex-only inline-flex overflow-hidden rounded-lg border border-slate-700" id="kindFilterBar">
           <button type="button" data-kind="noLegend" class="kind-btn px-2.5 py-1" title="隱藏神獸（傳說、幻之寶可夢與其超級／原始形態）">非神獸</button>
           <button type="button" data-kind="noShadow" class="kind-btn px-2.5 py-1" title="隱藏暗影寶可夢">非暗影</button>
           <button type="button" data-kind="missInvest" class="kind-btn px-2.5 py-1" title="只列出各屬性還沒有的「值得培養」主力，並展開打手建議">只看缺的主力</button>
@@ -191,22 +204,21 @@
         <span id="saveStatus" class="text-slate-500"></span>
         <button id="themeBtn" type="button" class="ml-auto rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="切換黑白版本">🌙 深色</button>
         <button id="typeChartBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="開啟屬性克制表">⚔️ 屬性克制表</button>
-        <a href="max.html" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="極巨對戰各屬性強勢榜">🌀 極巨榜</a>
-        <button id="cloudBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="用 GitHub 同步已擁有清單">☁️ 雲端同步</button>
-        <button id="exportBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-slate-300 hover:text-white">匯出 JSON</button>
-        <button id="importBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-slate-300 hover:text-white">匯入 JSON</button>
-        <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+        <button id="cloudBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 font-bold text-slate-200 hover:text-white" title="用 GitHub 同步已擁有清單，或匯出／匯入備份">☁️ 同步・備份</button>
       </div>
 
       <!-- 屬性快速篩選按鈕列 -->
-      <div class="mt-3 flex flex-wrap items-center gap-2" id="filterBar">
+      <div class="dex-only mt-3 flex flex-wrap items-center gap-2" id="filterBar">
         <!-- 由 JS 動態渲染按鈕 -->
       </div>
     </div>
   </header>
 
   <!-- 主內容區 -->
-  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+  <!-- 近期要抓（由 now.js 產生） -->
+  <main id="nowView" class="now-only mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8"></main>
+
+  <main class="dex-only mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
 
     <!-- 新手與資源配置重點提示卡 -->
     <section class="mb-6 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-slate-900/90 to-sky-500/10 p-4 sm:p-5">
@@ -266,7 +278,7 @@
   </main>
 
   <!-- 頁尾說明 -->
-  <footer class="mt-12 border-t border-slate-800/80 bg-[#060910] py-8 text-center text-xs text-slate-500">
+  <footer class="dex-only mt-12 border-t border-slate-800/80 bg-[#060910] py-8 text-center text-xs text-slate-500">
     <div class="mx-auto max-w-4xl px-4 space-y-2">
       <p class="font-semibold text-slate-400">《Pokémon GO》PVE 團體戰全屬性最佳陣容圖鑑</p>
       <p>註：一般系在 PVE 無法剋制任何屬性故不列入；隊伍第 1 隻配置超級進化或原始回歸可為場上同屬性隊友提供額外傷害加成。</p>
@@ -1839,7 +1851,7 @@
         setStatus('已連接 owned.json');
       } catch (e) {
         try { owned = new Set(JSON.parse(localStorage.getItem(LS_KEY) || '[]')); } catch (_) {}
-        if (!ghCfg) setStatus('⚠ 未連接本機伺服器，僅存於瀏覽器暫存（可按「☁️ 雲端同步」）', true);
+        if (!ghCfg) setStatus('⚠ 未連接本機伺服器，僅存於瀏覽器暫存（可按「☁️ 同步・備份」）', true);
       }
     }
 
@@ -1929,6 +1941,7 @@
     function allPokeNames() {
       const s = new Set();
       TYPE_ROSTERS.forEach(r => { s.add(r.lead.name); r.members.forEach(m => s.add(m.name)); atkList(r.id).forEach(m => s.add(m.name)); });
+      (window.nowNames || []).forEach(n => s.add(n));
       return s;
     }
 
@@ -2088,6 +2101,7 @@
       return kindPass(p) && (ownFilter === 'all' || (ownFilter === 'owned' ? owned.has(p.name) : !owned.has(p.name)));
     }
     function renderRosters() {
+      if (window.renderNow) renderNow(); // 勾選或同步後，「近期要抓」一起更新
       const q = searchQuery.trim().toLowerCase();
 
       const filtered = TYPE_ROSTERS.filter(roster => {
@@ -2381,12 +2395,12 @@
      * 開啟寶可夢詳細配招與投資建議彈窗
      * memberIndex === -1 代表第 1 隻隊長核心，0~4 代表後續 5 隻隊員
      */
-    window.openPokemonModal = function (rosterId, memberIndex) {
+    window.openPokemonModal = function (rosterId, memberIndex, atkPoke) {
       const roster = TYPE_ROSTERS.find(r => r.id === rosterId);
       if (!roster) return;
 
       const isAtk = memberIndex >= 100;
-      let poke = memberIndex === -1 ? roster.lead : isAtk ? atkLanes(rosterId)[memberIndex >= 200 ? 'inv' : 'civ'][memberIndex % 100] : roster.members[memberIndex];
+      let poke = atkPoke || (memberIndex === -1 ? roster.lead : isAtk ? atkLanes(rosterId)[memberIndex >= 200 ? 'inv' : 'civ'][memberIndex % 100] : roster.members[memberIndex]);
       if (!poke) return;
       if (isAtk) poke = Object.assign({ role: poke.variant === 'mega' ? '超級進化打手' : '打手', tip: `Pokémon GO Hub（2026-12-21）${roster.name}打手榜第 ${poke.rank} 名，每秒傷害約 ${poke.dps}。此榜含神獸、不含暗影；標示 * 的招式需厲害學習器或活動取得。` }, poke);
 
@@ -2494,6 +2508,7 @@
       renderRosters();
     }));
 
+    window.addEventListener('DOMContentLoaded', () => {
     document.getElementById('exportBtn').addEventListener('click', () => {
       const blob = new Blob([JSON.stringify({ owned: [...owned].sort() }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
@@ -2513,6 +2528,7 @@
         renderRosters();
       } catch (_) { setStatus('⚠ JSON 格式錯誤', true); }
       e.target.value = '';
+    });
     });
 
     // 心跳：讓本機伺服器知道頁面還開著，關閉分頁後自動結束
@@ -2714,7 +2730,18 @@
         <button id="ghCancel" type="button" class="rounded-lg border border-slate-700 px-3 py-1.5 text-slate-300">取消</button>
         <button id="ghSave" type="button" class="rounded-lg bg-emerald-500 px-3 py-1.5 font-extrabold text-slate-950">儲存並同步</button>
       </div>
+      <div class="mt-5 border-t border-slate-800 pt-4">
+        <h3 class="mb-2 text-sm font-extrabold">備份檔</h3>
+        <div class="flex flex-wrap gap-2">
+          <button id="exportBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-slate-300 hover:text-white">匯出 JSON</button>
+          <button id="importBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800/80 px-3 py-1.5 text-slate-300 hover:text-white">匯入 JSON</button>
+          <input id="importFile" type="file" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
     </div>
   </div>
+  <script src="max-data.js"></script>
+  <script src="now-data.js"></script>
+  <script src="now.js"></script>
 </body>
 </html>
