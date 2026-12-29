@@ -11,7 +11,7 @@ const MAX_RANK={
 毒:[['S','灰塵山','G','Infestation',233],['A','顫弦蠑螈（高調）','','Acid',221],['A','顫弦蠑螈（低調）','','Acid',221]],
 地面:[['SS','龍頭地鼠','','Mud Shot',249],['SS','超甲狂犀','','Mud-Slap',237],['S','鑽角犀獸','','Mud-Slap',219],['A','沙漠蜻蜓','','Mud Shot',203],['A','巨鉗蟹','','Mud Shot',196],['B','龐岩怪','','Mud-Slap',186]],
 飛行:[['SS','火焰鳥','','Wing Attack',246],['S','高傲雉雞','','Air Slash',223],['S','噴火龍','','Air Slash',220],['A','鋼鎧鴉','','Air Slash',165],['A','心蝙蝠','','Air Slash',163],['B','貓頭夜鷹','','Wing Attack',148]],
-超能力:[['SS','胡地','','Psycho Cut',264],['SS','亞克諾姆','','Extrasensory',263],['SS','拉帝歐斯','','Zen Headbutt',261],['SS','太陽伊布','','Zen Headbutt',255],['SS','巨金怪','','Zen Headbutt',251],['S','艾路雷朵／布莉姆溫／沙奈朵','','Psycho Cut 等',233]],
+超能力:[['SS','胡地','','Psycho Cut',264],['SS','亞克諾姆','','Extrasensory',263],['SS','拉帝歐斯','','Zen Headbutt',261],['SS','太陽伊布','','Zen Headbutt',255],['SS','巨金怪','','Zen Headbutt',251],['S','艾路雷朵','','Psycho Cut',233],['S','布莉姆溫','','Psycho Cut',233],['S','沙奈朵','','Confusion',233]],
 蟲:[['SS','焚焰蚣','','Bug Bite',217],['SS','巴大蝶','G','Bug Bite',216],['S','巨金怪','','Fury Cutter',209],['A','鐮刀盔','','Fury Cutter',181],['B','巴大蝶','','Bug Bite',168],['C','灰塵山','','Infestation',151]],
 岩石:[['SS','超甲狂犀','','Smack Down',237],['S','龐岩怪','','Smack Down',223],['A','多刺菊石獸','','Rock Throw',205],['B','雷吉洛克','','Rock Throw',179],['B','地幔岩','','Smack Down',175],['C','吼鯨王','','Rollout',146]],
 幽靈:[['SS','耿鬼','G','Lick',328],['S','耿鬼','','Lick',255],['A','鬼斯通','','Lick',220],['B','巨金怪','','Shadow Claw',209],['C','鬼斯','','Lick',186],['D','阿羅拉穿山王','','Shadow Claw',148]],
